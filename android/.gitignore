@@ -1,0 +1,17 @@
+# Gradle build cache
+/.gradle
+
+# Android generated files
+/captures/
+.cxx/
+
+# Local Android configuration
+/local.properties
+
+# Generated Flutter plugin registration
+GeneratedPluginRegistrant.java
+
+# Signing credentials - never commit
+key.properties
+**/*.keystore
+**/*.jks

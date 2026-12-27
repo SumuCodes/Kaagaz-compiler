@@ -1,0 +1,4210 @@
+{
+  "source": {
+    "name": "India Postal Pincode Dataset — LGD district index",
+    "url": "https://github.com/bilal-webdev/india-postal-pincode-dataset/blob/105d24c80867c8a7121c140add8792165d0b7df5/json/india-district-index.json",
+    "commit": "105d24c80867c8a7121c140add8792165d0b7df5",
+    "fileSha": "7b4d6c725195cda8cdb412d408133651a8bd312f",
+    "license": "MIT",
+    "retrievedOn": "2026-12-26"
+  },
+  "states": [
+    {
+      "id": "AN",
+      "lgdCode": "35",
+      "nameEn": "Andaman and Nicobar Islands",
+      "nameHi": "अंडमान और निकोबार द्वीपसमूह",
+      "districts": [
+        {
+          "id": "AN-638",
+          "lgdCode": "638",
+          "nameEn": "Nicobars"
+        },
+        {
+          "id": "AN-639",
+          "lgdCode": "639",
+          "nameEn": "North and Middle Andaman"
+        },
+        {
+          "id": "AN-640",
+          "lgdCode": "640",
+          "nameEn": "South Andamans"
+        }
+      ]
+    },
+    {
+      "id": "AP",
+      "lgdCode": "28",
+      "nameEn": "Andhra Pradesh",
+      "nameHi": "आंध्र प्रदेश",
+      "districts": [
+        {
+          "id": "AP-684",
+          "lgdCode": "684",
+          "nameEn": "Alluri Sitarama Raju"
+        },
+        {
+          "id": "AP-685",
+          "lgdCode": "685",
+          "nameEn": "Anakapalli"
+        },
+        {
+          "id": "AP-553",
+          "lgdCode": "553",
+          "nameEn": "Ananthapuramu"
+        },
+        {
+          "id": "AP-693",
+          "lgdCode": "693",
+          "nameEn": "Annamayya"
+        },
+        {
+          "id": "AP-691",
+          "lgdCode": "691",
+          "nameEn": "Bapatla"
+        },
+        {
+          "id": "AP-554",
+          "lgdCode": "554",
+          "nameEn": "Chittoor"
+        },
+        {
+          "id": "AP-687",
+          "lgdCode": "687",
+          "nameEn": "Dr. B.R. Ambedkar Konaseema"
+        },
+        {
+          "id": "AP-545",
+          "lgdCode": "545",
+          "nameEn": "East Godavari"
+        },
+        {
+          "id": "AP-688",
+          "lgdCode": "688",
+          "nameEn": "Eluru"
+        },
+        {
+          "id": "AP-548",
+          "lgdCode": "548",
+          "nameEn": "Guntur"
+        },
+        {
+          "id": "AP-686",
+          "lgdCode": "686",
+          "nameEn": "Kakinada"
+        },
+        {
+          "id": "AP-547",
+          "lgdCode": "547",
+          "nameEn": "Krishna"
+        },
+        {
+          "id": "AP-552",
+          "lgdCode": "552",
+          "nameEn": "Kurnool"
+        },
+        {
+          "id": "AP-790",
+          "lgdCode": "790",
+          "nameEn": "Markapuram"
+        },
+        {
+          "id": "AP-694",
+          "lgdCode": "694",
+          "nameEn": "Nandyal"
+        },
+        {
+          "id": "AP-689",
+          "lgdCode": "689",
+          "nameEn": "NTR"
+        },
+        {
+          "id": "AP-690",
+          "lgdCode": "690",
+          "nameEn": "Palnadu"
+        },
+        {
+          "id": "AP-683",
+          "lgdCode": "683",
+          "nameEn": "Parvathipuram Manyam"
+        },
+        {
+          "id": "AP-791",
+          "lgdCode": "791",
+          "nameEn": "Polavaram"
+        },
+        {
+          "id": "AP-549",
+          "lgdCode": "549",
+          "nameEn": "Prakasam"
+        },
+        {
+          "id": "AP-550",
+          "lgdCode": "550",
+          "nameEn": "Sri Potti Sriramulu Nellore"
+        },
+        {
+          "id": "AP-695",
+          "lgdCode": "695",
+          "nameEn": "Sri Sathya Sai"
+        },
+        {
+          "id": "AP-542",
+          "lgdCode": "542",
+          "nameEn": "Srikakulam"
+        },
+        {
+          "id": "AP-692",
+          "lgdCode": "692",
+          "nameEn": "Tirupati"
+        },
+        {
+          "id": "AP-544",
+          "lgdCode": "544",
+          "nameEn": "Visakhapatnam"
+        },
+        {
+          "id": "AP-543",
+          "lgdCode": "543",
+          "nameEn": "Vizianagaram"
+        },
+        {
+          "id": "AP-546",
+          "lgdCode": "546",
+          "nameEn": "West Godavari"
+        },
+        {
+          "id": "AP-551",
+          "lgdCode": "551",
+          "nameEn": "Y.S.R."
+        }
+      ]
+    },
+    {
+      "id": "AR",
+      "lgdCode": "12",
+      "nameEn": "Arunachal Pradesh",
+      "nameHi": "अरुणाचल प्रदेश",
+      "districts": [
+        {
+          "id": "AR-260",
+          "lgdCode": "260",
+          "nameEn": "Anjaw"
+        },
+        {
+          "id": "AR-788",
+          "lgdCode": "788",
+          "nameEn": "Bichom"
+        },
+        {
+          "id": "AR-253",
+          "lgdCode": "253",
+          "nameEn": "Changlang"
+        },
+        {
+          "id": "AR-257",
+          "lgdCode": "257",
+          "nameEn": "Dibang Valley"
+        },
+        {
+          "id": "AR-247",
+          "lgdCode": "247",
+          "nameEn": "East Kameng"
+        },
+        {
+          "id": "AR-251",
+          "lgdCode": "251",
+          "nameEn": "East Siang"
+        },
+        {
+          "id": "AR-733",
+          "lgdCode": "733",
+          "nameEn": "Kamle"
+        },
+        {
+          "id": "AR-789",
+          "lgdCode": "789",
+          "nameEn": "Keyi Panyor"
+        },
+        {
+          "id": "AR-721",
+          "lgdCode": "721",
+          "nameEn": "Kra Daadi"
+        },
+        {
+          "id": "AR-256",
+          "lgdCode": "256",
+          "nameEn": "Kurung Kumey"
+        },
+        {
+          "id": "AR-729",
+          "lgdCode": "729",
+          "nameEn": "Lepa Rada"
+        },
+        {
+          "id": "AR-259",
+          "lgdCode": "259",
+          "nameEn": "Lohit"
+        },
+        {
+          "id": "AR-680",
+          "lgdCode": "680",
+          "nameEn": "Longding"
+        },
+        {
+          "id": "AR-258",
+          "lgdCode": "258",
+          "nameEn": "Lower Dibang Valley"
+        },
+        {
+          "id": "AR-723",
+          "lgdCode": "723",
+          "nameEn": "Lower Siang"
+        },
+        {
+          "id": "AR-255",
+          "lgdCode": "255",
+          "nameEn": "Lower Subansiri"
+        },
+        {
+          "id": "AR-724",
+          "lgdCode": "724",
+          "nameEn": "Namsai"
+        },
+        {
+          "id": "AR-726",
+          "lgdCode": "726",
+          "nameEn": "Pakke Kessang"
+        },
+        {
+          "id": "AR-248",
+          "lgdCode": "248",
+          "nameEn": "Papum Pare"
+        },
+        {
+          "id": "AR-730",
+          "lgdCode": "730",
+          "nameEn": "Shi Yomi"
+        },
+        {
+          "id": "AR-722",
+          "lgdCode": "722",
+          "nameEn": "Siang"
+        },
+        {
+          "id": "AR-245",
+          "lgdCode": "245",
+          "nameEn": "Tawang"
+        },
+        {
+          "id": "AR-254",
+          "lgdCode": "254",
+          "nameEn": "Tirap"
+        },
+        {
+          "id": "AR-252",
+          "lgdCode": "252",
+          "nameEn": "Upper Siang"
+        },
+        {
+          "id": "AR-249",
+          "lgdCode": "249",
+          "nameEn": "Upper Subansiri"
+        },
+        {
+          "id": "AR-246",
+          "lgdCode": "246",
+          "nameEn": "West Kameng"
+        },
+        {
+          "id": "AR-250",
+          "lgdCode": "250",
+          "nameEn": "West Siang"
+        }
+      ]
+    },
+    {
+      "id": "AS",
+      "lgdCode": "18",
+      "nameEn": "Assam",
+      "nameHi": "असम",
+      "districts": [
+        {
+          "id": "AS-771",
+          "lgdCode": "771",
+          "nameEn": "Bajali"
+        },
+        {
+          "id": "AS-324",
+          "lgdCode": "324",
+          "nameEn": "Baksa"
+        },
+        {
+          "id": "AS-303",
+          "lgdCode": "303",
+          "nameEn": "Barpeta"
+        },
+        {
+          "id": "AS-734",
+          "lgdCode": "734",
+          "nameEn": "Biswanath"
+        },
+        {
+          "id": "AS-319",
+          "lgdCode": "319",
+          "nameEn": "Bongaigaon"
+        },
+        {
+          "id": "AS-316",
+          "lgdCode": "316",
+          "nameEn": "Cachar"
+        },
+        {
+          "id": "AS-704",
+          "lgdCode": "704",
+          "nameEn": "Charaideo"
+        },
+        {
+          "id": "AS-320",
+          "lgdCode": "320",
+          "nameEn": "Chirang"
+        },
+        {
+          "id": "AS-325",
+          "lgdCode": "325",
+          "nameEn": "Darang"
+        },
+        {
+          "id": "AS-308",
+          "lgdCode": "308",
+          "nameEn": "Dhemaji"
+        },
+        {
+          "id": "AS-301",
+          "lgdCode": "301",
+          "nameEn": "Dhubri"
+        },
+        {
+          "id": "AS-310",
+          "lgdCode": "310",
+          "nameEn": "Dibrugarh"
+        },
+        {
+          "id": "AS-315",
+          "lgdCode": "315",
+          "nameEn": "Dima Hasao"
+        },
+        {
+          "id": "AS-302",
+          "lgdCode": "302",
+          "nameEn": "Goalpara"
+        },
+        {
+          "id": "AS-313",
+          "lgdCode": "313",
+          "nameEn": "Golaghat"
+        },
+        {
+          "id": "AS-318",
+          "lgdCode": "318",
+          "nameEn": "Hailakandi"
+        },
+        {
+          "id": "AS-720",
+          "lgdCode": "720",
+          "nameEn": "Hojai"
+        },
+        {
+          "id": "AS-312",
+          "lgdCode": "312",
+          "nameEn": "Jorhat"
+        },
+        {
+          "id": "AS-322",
+          "lgdCode": "322",
+          "nameEn": "Kamrup Metro"
+        },
+        {
+          "id": "AS-321",
+          "lgdCode": "321",
+          "nameEn": "Kamrup Rural"
+        },
+        {
+          "id": "AS-314",
+          "lgdCode": "314",
+          "nameEn": "Karbi Anglong"
+        },
+        {
+          "id": "AS-300",
+          "lgdCode": "300",
+          "nameEn": "Kokrajhar"
+        },
+        {
+          "id": "AS-307",
+          "lgdCode": "307",
+          "nameEn": "Lakhimpur"
+        },
+        {
+          "id": "AS-707",
+          "lgdCode": "707",
+          "nameEn": "Majuli"
+        },
+        {
+          "id": "AS-304",
+          "lgdCode": "304",
+          "nameEn": "Marigaon"
+        },
+        {
+          "id": "AS-305",
+          "lgdCode": "305",
+          "nameEn": "Nagaon"
+        },
+        {
+          "id": "AS-323",
+          "lgdCode": "323",
+          "nameEn": "Nalbari"
+        },
+        {
+          "id": "AS-311",
+          "lgdCode": "311",
+          "nameEn": "Sibsagar"
+        },
+        {
+          "id": "AS-306",
+          "lgdCode": "306",
+          "nameEn": "Sonitpur"
+        },
+        {
+          "id": "AS-664",
+          "lgdCode": "664",
+          "nameEn": "South Salmara"
+        },
+        {
+          "id": "AS-317",
+          "lgdCode": "317",
+          "nameEn": "Sribhumi"
+        },
+        {
+          "id": "AS-766",
+          "lgdCode": "766",
+          "nameEn": "Tamulpur"
+        },
+        {
+          "id": "AS-309",
+          "lgdCode": "309",
+          "nameEn": "Tinsukia"
+        },
+        {
+          "id": "AS-326",
+          "lgdCode": "326",
+          "nameEn": "Udalguri"
+        },
+        {
+          "id": "AS-752",
+          "lgdCode": "752",
+          "nameEn": "West Karbi Anaglong"
+        }
+      ]
+    },
+    {
+      "id": "BR",
+      "lgdCode": "10",
+      "nameEn": "Bihar",
+      "nameHi": "बिहार",
+      "districts": [
+        {
+          "id": "BR-209",
+          "lgdCode": "209",
+          "nameEn": "Araria"
+        },
+        {
+          "id": "BR-240",
+          "lgdCode": "240",
+          "nameEn": "Arwal"
+        },
+        {
+          "id": "BR-235",
+          "lgdCode": "235",
+          "nameEn": "Aurangabad"
+        },
+        {
+          "id": "BR-225",
+          "lgdCode": "225",
+          "nameEn": "Banka"
+        },
+        {
+          "id": "BR-222",
+          "lgdCode": "222",
+          "nameEn": "Begusarai"
+        },
+        {
+          "id": "BR-224",
+          "lgdCode": "224",
+          "nameEn": "Bhagalpur"
+        },
+        {
+          "id": "BR-231",
+          "lgdCode": "231",
+          "nameEn": "Bhojpur"
+        },
+        {
+          "id": "BR-232",
+          "lgdCode": "232",
+          "nameEn": "Buxar"
+        },
+        {
+          "id": "BR-215",
+          "lgdCode": "215",
+          "nameEn": "Darbhanga"
+        },
+        {
+          "id": "BR-236",
+          "lgdCode": "236",
+          "nameEn": "Gaya"
+        },
+        {
+          "id": "BR-217",
+          "lgdCode": "217",
+          "nameEn": "Gopalganj"
+        },
+        {
+          "id": "BR-238",
+          "lgdCode": "238",
+          "nameEn": "Jamui"
+        },
+        {
+          "id": "BR-239",
+          "lgdCode": "239",
+          "nameEn": "Jehanabad"
+        },
+        {
+          "id": "BR-233",
+          "lgdCode": "233",
+          "nameEn": "Kaimur (Bhabua)"
+        },
+        {
+          "id": "BR-212",
+          "lgdCode": "212",
+          "nameEn": "Katihar"
+        },
+        {
+          "id": "BR-223",
+          "lgdCode": "223",
+          "nameEn": "Khagaria"
+        },
+        {
+          "id": "BR-210",
+          "lgdCode": "210",
+          "nameEn": "Kishanganj"
+        },
+        {
+          "id": "BR-227",
+          "lgdCode": "227",
+          "nameEn": "Lakhisarai"
+        },
+        {
+          "id": "BR-213",
+          "lgdCode": "213",
+          "nameEn": "Madhepura"
+        },
+        {
+          "id": "BR-207",
+          "lgdCode": "207",
+          "nameEn": "Madhubani"
+        },
+        {
+          "id": "BR-226",
+          "lgdCode": "226",
+          "nameEn": "Munger"
+        },
+        {
+          "id": "BR-216",
+          "lgdCode": "216",
+          "nameEn": "Muzaffarpur"
+        },
+        {
+          "id": "BR-229",
+          "lgdCode": "229",
+          "nameEn": "Nalanda"
+        },
+        {
+          "id": "BR-237",
+          "lgdCode": "237",
+          "nameEn": "Nawada"
+        },
+        {
+          "id": "BR-203",
+          "lgdCode": "203",
+          "nameEn": "Pashchim Champaran"
+        },
+        {
+          "id": "BR-230",
+          "lgdCode": "230",
+          "nameEn": "Patna"
+        },
+        {
+          "id": "BR-204",
+          "lgdCode": "204",
+          "nameEn": "Purba Champaran"
+        },
+        {
+          "id": "BR-211",
+          "lgdCode": "211",
+          "nameEn": "Purnia"
+        },
+        {
+          "id": "BR-234",
+          "lgdCode": "234",
+          "nameEn": "Rohtas"
+        },
+        {
+          "id": "BR-214",
+          "lgdCode": "214",
+          "nameEn": "Saharsa"
+        },
+        {
+          "id": "BR-221",
+          "lgdCode": "221",
+          "nameEn": "Samastipur"
+        },
+        {
+          "id": "BR-219",
+          "lgdCode": "219",
+          "nameEn": "Saran"
+        },
+        {
+          "id": "BR-228",
+          "lgdCode": "228",
+          "nameEn": "Sheikhpura"
+        },
+        {
+          "id": "BR-205",
+          "lgdCode": "205",
+          "nameEn": "Sheohar"
+        },
+        {
+          "id": "BR-206",
+          "lgdCode": "206",
+          "nameEn": "Sitamarhi"
+        },
+        {
+          "id": "BR-218",
+          "lgdCode": "218",
+          "nameEn": "Siwan"
+        },
+        {
+          "id": "BR-208",
+          "lgdCode": "208",
+          "nameEn": "Supaul"
+        },
+        {
+          "id": "BR-220",
+          "lgdCode": "220",
+          "nameEn": "Vaishali"
+        }
+      ]
+    },
+    {
+      "id": "CH",
+      "lgdCode": "04",
+      "nameEn": "Chandigarh",
+      "nameHi": "चंडीगढ़",
+      "districts": [
+        {
+          "id": "CH-055",
+          "lgdCode": "055",
+          "nameEn": "Chandigarh"
+        }
+      ]
+    },
+    {
+      "id": "CT",
+      "lgdCode": "22",
+      "nameEn": "Chhattisgarh",
+      "nameHi": "छत्तीसगढ़",
+      "districts": [
+        {
+          "id": "CT-645",
+          "lgdCode": "645",
+          "nameEn": "Balod"
+        },
+        {
+          "id": "CT-646",
+          "lgdCode": "646",
+          "nameEn": "Baloda Bazar"
+        },
+        {
+          "id": "CT-642",
+          "lgdCode": "642",
+          "nameEn": "Balrampur"
+        },
+        {
+          "id": "CT-414",
+          "lgdCode": "414",
+          "nameEn": "Bastar"
+        },
+        {
+          "id": "CT-644",
+          "lgdCode": "644",
+          "nameEn": "Bemetara"
+        },
+        {
+          "id": "CT-417",
+          "lgdCode": "417",
+          "nameEn": "Bijapur"
+        },
+        {
+          "id": "CT-406",
+          "lgdCode": "406",
+          "nameEn": "Bilaspur"
+        },
+        {
+          "id": "CT-416",
+          "lgdCode": "416",
+          "nameEn": "Dakshin Bastar Dantewara"
+        },
+        {
+          "id": "CT-412",
+          "lgdCode": "412",
+          "nameEn": "Dhamtari"
+        },
+        {
+          "id": "CT-409",
+          "lgdCode": "409",
+          "nameEn": "Durg"
+        },
+        {
+          "id": "CT-647",
+          "lgdCode": "647",
+          "nameEn": "Gariyaband"
+        },
+        {
+          "id": "CT-669",
+          "lgdCode": "669",
+          "nameEn": "Gaurela-Pendra-Marwahi"
+        },
+        {
+          "id": "CT-405",
+          "lgdCode": "405",
+          "nameEn": "Janjgir-Champa"
+        },
+        {
+          "id": "CT-402",
+          "lgdCode": "402",
+          "nameEn": "Jashpur"
+        },
+        {
+          "id": "CT-407",
+          "lgdCode": "407",
+          "nameEn": "Kawardha (Kabirdham)"
+        },
+        {
+          "id": "CT-755",
+          "lgdCode": "755",
+          "nameEn": "Khairgarh-Chhuikhadan-Gandai"
+        },
+        {
+          "id": "CT-648",
+          "lgdCode": "648",
+          "nameEn": "Kondagaon"
+        },
+        {
+          "id": "CT-404",
+          "lgdCode": "404",
+          "nameEn": "Korba"
+        },
+        {
+          "id": "CT-400",
+          "lgdCode": "400",
+          "nameEn": "Korea"
+        },
+        {
+          "id": "CT-411",
+          "lgdCode": "411",
+          "nameEn": "Mahasamund"
+        },
+        {
+          "id": "CT-758",
+          "lgdCode": "758",
+          "nameEn": "Manendragarh-Chirmiri-Bharatpur"
+        },
+        {
+          "id": "CT-756",
+          "lgdCode": "756",
+          "nameEn": "Mohla-Manpur-Ambagarh Chowki"
+        },
+        {
+          "id": "CT-643",
+          "lgdCode": "643",
+          "nameEn": "Mungeli"
+        },
+        {
+          "id": "CT-415",
+          "lgdCode": "415",
+          "nameEn": "Narayanpur"
+        },
+        {
+          "id": "CT-403",
+          "lgdCode": "403",
+          "nameEn": "Raigarh"
+        },
+        {
+          "id": "CT-410",
+          "lgdCode": "410",
+          "nameEn": "Raipur"
+        },
+        {
+          "id": "CT-408",
+          "lgdCode": "408",
+          "nameEn": "Rajnandgaon"
+        },
+        {
+          "id": "CT-759",
+          "lgdCode": "759",
+          "nameEn": "Sakti"
+        },
+        {
+          "id": "CT-757",
+          "lgdCode": "757",
+          "nameEn": "Sarangarh-Bilaigarh"
+        },
+        {
+          "id": "CT-649",
+          "lgdCode": "649",
+          "nameEn": "Sukma"
+        },
+        {
+          "id": "CT-641",
+          "lgdCode": "641",
+          "nameEn": "Surajpur"
+        },
+        {
+          "id": "CT-401",
+          "lgdCode": "401",
+          "nameEn": "Surguja"
+        },
+        {
+          "id": "CT-413",
+          "lgdCode": "413",
+          "nameEn": "Uttar Bastar Kanker"
+        }
+      ]
+    },
+    {
+      "id": "DH",
+      "lgdCode": "26",
+      "nameEn": "Dadra and Nagar Haveli and Daman and Diu",
+      "nameHi": "दादरा और नगर हवेली तथा दमन और दीव",
+      "districts": [
+        {
+          "id": "DH-496",
+          "lgdCode": "496",
+          "nameEn": "Dadra and Nagar Haveli"
+        },
+        {
+          "id": "DH-495",
+          "lgdCode": "495",
+          "nameEn": "Daman"
+        },
+        {
+          "id": "DH-494",
+          "lgdCode": "494",
+          "nameEn": "Diu"
+        }
+      ]
+    },
+    {
+      "id": "DL",
+      "lgdCode": "07",
+      "nameEn": "Delhi",
+      "nameHi": "दिल्ली",
+      "districts": [
+        {
+          "id": "DL-095",
+          "lgdCode": "095",
+          "nameEn": "Central"
+        },
+        {
+          "id": "DL-093",
+          "lgdCode": "093",
+          "nameEn": "East"
+        },
+        {
+          "id": "DL-",
+          "lgdCode": "",
+          "nameEn": "Nazul"
+        },
+        {
+          "id": "DL-094",
+          "lgdCode": "094",
+          "nameEn": "New Delhi"
+        },
+        {
+          "id": "DL-091",
+          "lgdCode": "091",
+          "nameEn": "North"
+        },
+        {
+          "id": "DL-092",
+          "lgdCode": "092",
+          "nameEn": "North East"
+        },
+        {
+          "id": "DL-090",
+          "lgdCode": "090",
+          "nameEn": "North West"
+        },
+        {
+          "id": "DL-676",
+          "lgdCode": "676",
+          "nameEn": "Shahdara"
+        },
+        {
+          "id": "DL-098",
+          "lgdCode": "098",
+          "nameEn": "South"
+        },
+        {
+          "id": "DL-677",
+          "lgdCode": "677",
+          "nameEn": "South East"
+        },
+        {
+          "id": "DL-097",
+          "lgdCode": "097",
+          "nameEn": "South West"
+        },
+        {
+          "id": "DL-096",
+          "lgdCode": "096",
+          "nameEn": "West"
+        }
+      ]
+    },
+    {
+      "id": "GA",
+      "lgdCode": "30",
+      "nameEn": "Goa",
+      "nameHi": "गोवा",
+      "districts": [
+        {
+          "id": "GA-793",
+          "lgdCode": "793",
+          "nameEn": "Kushavati"
+        },
+        {
+          "id": "GA-585",
+          "lgdCode": "585",
+          "nameEn": "North Goa"
+        },
+        {
+          "id": "GA-586",
+          "lgdCode": "586",
+          "nameEn": "South Goa"
+        }
+      ]
+    },
+    {
+      "id": "GJ",
+      "lgdCode": "24",
+      "nameEn": "Gujarat",
+      "nameHi": "गुजरात",
+      "districts": [
+        {
+          "id": "GJ-474",
+          "lgdCode": "474",
+          "nameEn": "Ahmadabad"
+        },
+        {
+          "id": "GJ-480",
+          "lgdCode": "480",
+          "nameEn": "Amreli"
+        },
+        {
+          "id": "GJ-482",
+          "lgdCode": "482",
+          "nameEn": "Anand"
+        },
+        {
+          "id": "GJ-650",
+          "lgdCode": "650",
+          "nameEn": "Arvalli"
+        },
+        {
+          "id": "GJ-469",
+          "lgdCode": "469",
+          "nameEn": "Banaskantha"
+        },
+        {
+          "id": "GJ-488",
+          "lgdCode": "488",
+          "nameEn": "Bharuch"
+        },
+        {
+          "id": "GJ-481",
+          "lgdCode": "481",
+          "nameEn": "Bhavnagar"
+        },
+        {
+          "id": "GJ-653",
+          "lgdCode": "653",
+          "nameEn": "Botad"
+        },
+        {
+          "id": "GJ-654",
+          "lgdCode": "654",
+          "nameEn": "Chhotaudepur"
+        },
+        {
+          "id": "GJ-485",
+          "lgdCode": "485",
+          "nameEn": "Dahod"
+        },
+        {
+          "id": "GJ-489",
+          "lgdCode": "489",
+          "nameEn": "Dangs"
+        },
+        {
+          "id": "GJ-656",
+          "lgdCode": "656",
+          "nameEn": "Devbhumi Dwarka"
+        },
+        {
+          "id": "GJ-473",
+          "lgdCode": "473",
+          "nameEn": "Gandhinagar"
+        },
+        {
+          "id": "GJ-652",
+          "lgdCode": "652",
+          "nameEn": "Gir Somnath"
+        },
+        {
+          "id": "GJ-477",
+          "lgdCode": "477",
+          "nameEn": "Jamnagar"
+        },
+        {
+          "id": "GJ-479",
+          "lgdCode": "479",
+          "nameEn": "Junagadh"
+        },
+        {
+          "id": "GJ-468",
+          "lgdCode": "468",
+          "nameEn": "Kachchh"
+        },
+        {
+          "id": "GJ-483",
+          "lgdCode": "483",
+          "nameEn": "Kheda"
+        },
+        {
+          "id": "GJ-471",
+          "lgdCode": "471",
+          "nameEn": "Mahesana"
+        },
+        {
+          "id": "GJ-655",
+          "lgdCode": "655",
+          "nameEn": "Mahisagar"
+        },
+        {
+          "id": "GJ-657",
+          "lgdCode": "657",
+          "nameEn": "Morbi"
+        },
+        {
+          "id": "GJ-487",
+          "lgdCode": "487",
+          "nameEn": "Narmada"
+        },
+        {
+          "id": "GJ-490",
+          "lgdCode": "490",
+          "nameEn": "Navsari"
+        },
+        {
+          "id": "GJ-484",
+          "lgdCode": "484",
+          "nameEn": "Panch Mahals"
+        },
+        {
+          "id": "GJ-470",
+          "lgdCode": "470",
+          "nameEn": "Patan"
+        },
+        {
+          "id": "GJ-478",
+          "lgdCode": "478",
+          "nameEn": "Porbandar"
+        },
+        {
+          "id": "GJ-476",
+          "lgdCode": "476",
+          "nameEn": "Rajkot"
+        },
+        {
+          "id": "GJ-472",
+          "lgdCode": "472",
+          "nameEn": "Sabarkantha"
+        },
+        {
+          "id": "GJ-492",
+          "lgdCode": "492",
+          "nameEn": "Surat"
+        },
+        {
+          "id": "GJ-475",
+          "lgdCode": "475",
+          "nameEn": "Surendranagar"
+        },
+        {
+          "id": "GJ-493",
+          "lgdCode": "493",
+          "nameEn": "Tapi"
+        },
+        {
+          "id": "GJ-486",
+          "lgdCode": "486",
+          "nameEn": "Vadodara"
+        },
+        {
+          "id": "GJ-491",
+          "lgdCode": "491",
+          "nameEn": "Valsad"
+        }
+      ]
+    },
+    {
+      "id": "HR",
+      "lgdCode": "06",
+      "nameEn": "Haryana",
+      "nameHi": "हरियाणा",
+      "districts": [
+        {
+          "id": "HR-070",
+          "lgdCode": "070",
+          "nameEn": "Ambala"
+        },
+        {
+          "id": "HR-081",
+          "lgdCode": "081",
+          "nameEn": "Bhiwani"
+        },
+        {
+          "id": "HR-732",
+          "lgdCode": "732",
+          "nameEn": "Charki Dadri"
+        },
+        {
+          "id": "HR-088",
+          "lgdCode": "088",
+          "nameEn": "Faridabad"
+        },
+        {
+          "id": "HR-078",
+          "lgdCode": "078",
+          "nameEn": "Fatehabad"
+        },
+        {
+          "id": "HR-086",
+          "lgdCode": "086",
+          "nameEn": "Gurugram"
+        },
+        {
+          "id": "HR-080",
+          "lgdCode": "080",
+          "nameEn": "Hisar"
+        },
+        {
+          "id": "HR-083",
+          "lgdCode": "083",
+          "nameEn": "Jhajjar"
+        },
+        {
+          "id": "HR-077",
+          "lgdCode": "077",
+          "nameEn": "Jind"
+        },
+        {
+          "id": "HR-073",
+          "lgdCode": "073",
+          "nameEn": "Kaithal"
+        },
+        {
+          "id": "HR-074",
+          "lgdCode": "074",
+          "nameEn": "Karnal"
+        },
+        {
+          "id": "HR-072",
+          "lgdCode": "072",
+          "nameEn": "Kurukshetra"
+        },
+        {
+          "id": "HR-084",
+          "lgdCode": "084",
+          "nameEn": "Mahendragarh"
+        },
+        {
+          "id": "HR-087",
+          "lgdCode": "087",
+          "nameEn": "Nuh"
+        },
+        {
+          "id": "HR-089",
+          "lgdCode": "089",
+          "nameEn": "Palwal"
+        },
+        {
+          "id": "HR-069",
+          "lgdCode": "069",
+          "nameEn": "Panchkula"
+        },
+        {
+          "id": "HR-075",
+          "lgdCode": "075",
+          "nameEn": "Panipat"
+        },
+        {
+          "id": "HR-085",
+          "lgdCode": "085",
+          "nameEn": "Rewari"
+        },
+        {
+          "id": "HR-082",
+          "lgdCode": "082",
+          "nameEn": "Rohtak"
+        },
+        {
+          "id": "HR-079",
+          "lgdCode": "079",
+          "nameEn": "Sirsa"
+        },
+        {
+          "id": "HR-076",
+          "lgdCode": "076",
+          "nameEn": "Sonipat"
+        },
+        {
+          "id": "HR-071",
+          "lgdCode": "071",
+          "nameEn": "Yamunanagar"
+        }
+      ]
+    },
+    {
+      "id": "HP",
+      "lgdCode": "02",
+      "nameEn": "Himachal Pradesh",
+      "nameHi": "हिमाचल प्रदेश",
+      "districts": [
+        {
+          "id": "HP-030",
+          "lgdCode": "030",
+          "nameEn": "Bilaspur"
+        },
+        {
+          "id": "HP-023",
+          "lgdCode": "023",
+          "nameEn": "Chamba"
+        },
+        {
+          "id": "HP-028",
+          "lgdCode": "028",
+          "nameEn": "Hamirpur"
+        },
+        {
+          "id": "HP-024",
+          "lgdCode": "024",
+          "nameEn": "Kangra"
+        },
+        {
+          "id": "HP-034",
+          "lgdCode": "034",
+          "nameEn": "Kinnaur"
+        },
+        {
+          "id": "HP-026",
+          "lgdCode": "026",
+          "nameEn": "Kullu"
+        },
+        {
+          "id": "HP-025",
+          "lgdCode": "025",
+          "nameEn": "Lahul & Spiti"
+        },
+        {
+          "id": "HP-027",
+          "lgdCode": "027",
+          "nameEn": "Mandi"
+        },
+        {
+          "id": "HP-033",
+          "lgdCode": "033",
+          "nameEn": "Shimla"
+        },
+        {
+          "id": "HP-032",
+          "lgdCode": "032",
+          "nameEn": "Sirmaur"
+        },
+        {
+          "id": "HP-031",
+          "lgdCode": "031",
+          "nameEn": "Solan"
+        },
+        {
+          "id": "HP-029",
+          "lgdCode": "029",
+          "nameEn": "Una"
+        }
+      ]
+    },
+    {
+      "id": "JK",
+      "lgdCode": "01",
+      "nameEn": "Jammu and Kashmir",
+      "nameHi": "जम्मू और कश्मीर",
+      "districts": [
+        {
+          "id": "JK-014",
+          "lgdCode": "014",
+          "nameEn": "Anantnag"
+        },
+        {
+          "id": "JK-002",
+          "lgdCode": "002",
+          "nameEn": "Badgam"
+        },
+        {
+          "id": "JK-009",
+          "lgdCode": "009",
+          "nameEn": "Bandipura"
+        },
+        {
+          "id": "JK-008",
+          "lgdCode": "008",
+          "nameEn": "Baramula"
+        },
+        {
+          "id": "JK-016",
+          "lgdCode": "016",
+          "nameEn": "Doda"
+        },
+        {
+          "id": "JK-011",
+          "lgdCode": "011",
+          "nameEn": "Ganderbal"
+        },
+        {
+          "id": "JK-021",
+          "lgdCode": "021",
+          "nameEn": "Jammu"
+        },
+        {
+          "id": "JK-007",
+          "lgdCode": "007",
+          "nameEn": "Kathua"
+        },
+        {
+          "id": "JK-018",
+          "lgdCode": "018",
+          "nameEn": "Kishtwar"
+        },
+        {
+          "id": "JK-015",
+          "lgdCode": "015",
+          "nameEn": "Kulgam"
+        },
+        {
+          "id": "JK-001",
+          "lgdCode": "001",
+          "nameEn": "Kupwara"
+        },
+        {
+          "id": "JK-012",
+          "lgdCode": "012",
+          "nameEn": "Pulwama"
+        },
+        {
+          "id": "JK-005",
+          "lgdCode": "005",
+          "nameEn": "Punch"
+        },
+        {
+          "id": "JK-006",
+          "lgdCode": "006",
+          "nameEn": "Rajauri"
+        },
+        {
+          "id": "JK-017",
+          "lgdCode": "017",
+          "nameEn": "Ramban"
+        },
+        {
+          "id": "JK-020",
+          "lgdCode": "020",
+          "nameEn": "Riasi"
+        },
+        {
+          "id": "JK-022",
+          "lgdCode": "022",
+          "nameEn": "Samba"
+        },
+        {
+          "id": "JK-013",
+          "lgdCode": "013",
+          "nameEn": "Shupiyan"
+        },
+        {
+          "id": "JK-010",
+          "lgdCode": "010",
+          "nameEn": "Srinagar"
+        },
+        {
+          "id": "JK-019",
+          "lgdCode": "019",
+          "nameEn": "Udhampur"
+        }
+      ]
+    },
+    {
+      "id": "JH",
+      "lgdCode": "20",
+      "nameEn": "Jharkhand",
+      "nameHi": "झारखंड",
+      "districts": [
+        {
+          "id": "JH-355",
+          "lgdCode": "355",
+          "nameEn": "Bokaro"
+        },
+        {
+          "id": "JH-347",
+          "lgdCode": "347",
+          "nameEn": "Chatra"
+        },
+        {
+          "id": "JH-350",
+          "lgdCode": "350",
+          "nameEn": "Deoghar"
+        },
+        {
+          "id": "JH-354",
+          "lgdCode": "354",
+          "nameEn": "Dhanbad"
+        },
+        {
+          "id": "JH-362",
+          "lgdCode": "362",
+          "nameEn": "Dumka"
+        },
+        {
+          "id": "JH-357",
+          "lgdCode": "357",
+          "nameEn": "East Singhbhum"
+        },
+        {
+          "id": "JH-346",
+          "lgdCode": "346",
+          "nameEn": "Garhwa"
+        },
+        {
+          "id": "JH-349",
+          "lgdCode": "349",
+          "nameEn": "Giridih"
+        },
+        {
+          "id": "JH-351",
+          "lgdCode": "351",
+          "nameEn": "Godda"
+        },
+        {
+          "id": "JH-366",
+          "lgdCode": "366",
+          "nameEn": "Gumla"
+        },
+        {
+          "id": "JH-360",
+          "lgdCode": "360",
+          "nameEn": "Hazaribagh"
+        },
+        {
+          "id": "JH-363",
+          "lgdCode": "363",
+          "nameEn": "Jamtara"
+        },
+        {
+          "id": "JH-365",
+          "lgdCode": "365",
+          "nameEn": "Khunti"
+        },
+        {
+          "id": "JH-348",
+          "lgdCode": "348",
+          "nameEn": "Koderma"
+        },
+        {
+          "id": "JH-359",
+          "lgdCode": "359",
+          "nameEn": "Latehar"
+        },
+        {
+          "id": "JH-356",
+          "lgdCode": "356",
+          "nameEn": "Lohardaga"
+        },
+        {
+          "id": "JH-353",
+          "lgdCode": "353",
+          "nameEn": "Pakur"
+        },
+        {
+          "id": "JH-358",
+          "lgdCode": "358",
+          "nameEn": "Palamu"
+        },
+        {
+          "id": "JH-361",
+          "lgdCode": "361",
+          "nameEn": "Ramgarh"
+        },
+        {
+          "id": "JH-364",
+          "lgdCode": "364",
+          "nameEn": "Ranchi"
+        },
+        {
+          "id": "JH-352",
+          "lgdCode": "352",
+          "nameEn": "Sahibganj"
+        },
+        {
+          "id": "JH-369",
+          "lgdCode": "369",
+          "nameEn": "Saraikela-Kharsawan"
+        },
+        {
+          "id": "JH-367",
+          "lgdCode": "367",
+          "nameEn": "Simdega"
+        },
+        {
+          "id": "JH-368",
+          "lgdCode": "368",
+          "nameEn": "West Singhbhum"
+        }
+      ]
+    },
+    {
+      "id": "KA",
+      "lgdCode": "29",
+      "nameEn": "Karnataka",
+      "nameHi": "कर्नाटक",
+      "districts": [
+        {
+          "id": "KA-556",
+          "lgdCode": "556",
+          "nameEn": "Bagalkot"
+        },
+        {
+          "id": "KA-565",
+          "lgdCode": "565",
+          "nameEn": "Ballari"
+        },
+        {
+          "id": "KA-555",
+          "lgdCode": "555",
+          "nameEn": "Belagavi"
+        },
+        {
+          "id": "KA-583",
+          "lgdCode": "583",
+          "nameEn": "Bengaluru Rural"
+        },
+        {
+          "id": "KA-572",
+          "lgdCode": "572",
+          "nameEn": "Bengaluru Urban"
+        },
+        {
+          "id": "KA-558",
+          "lgdCode": "558",
+          "nameEn": "Bidar"
+        },
+        {
+          "id": "KA-578",
+          "lgdCode": "578",
+          "nameEn": "Chamarajanagara"
+        },
+        {
+          "id": "KA-582",
+          "lgdCode": "582",
+          "nameEn": "Chikkaballapura"
+        },
+        {
+          "id": "KA-570",
+          "lgdCode": "570",
+          "nameEn": "Chikkamagaluru"
+        },
+        {
+          "id": "KA-566",
+          "lgdCode": "566",
+          "nameEn": "Chitradurga"
+        },
+        {
+          "id": "KA-575",
+          "lgdCode": "575",
+          "nameEn": "Dakshina Kannada"
+        },
+        {
+          "id": "KA-567",
+          "lgdCode": "567",
+          "nameEn": "Davangere"
+        },
+        {
+          "id": "KA-562",
+          "lgdCode": "562",
+          "nameEn": "Dharwad"
+        },
+        {
+          "id": "KA-561",
+          "lgdCode": "561",
+          "nameEn": "Gadag"
+        },
+        {
+          "id": "KA-574",
+          "lgdCode": "574",
+          "nameEn": "Hassan"
+        },
+        {
+          "id": "KA-564",
+          "lgdCode": "564",
+          "nameEn": "Haveri"
+        },
+        {
+          "id": "KA-579",
+          "lgdCode": "579",
+          "nameEn": "Kalaburagi"
+        },
+        {
+          "id": "KA-576",
+          "lgdCode": "576",
+          "nameEn": "Kodagu"
+        },
+        {
+          "id": "KA-581",
+          "lgdCode": "581",
+          "nameEn": "Kolar"
+        },
+        {
+          "id": "KA-560",
+          "lgdCode": "560",
+          "nameEn": "Koppal"
+        },
+        {
+          "id": "KA-573",
+          "lgdCode": "573",
+          "nameEn": "Mandya"
+        },
+        {
+          "id": "KA-577",
+          "lgdCode": "577",
+          "nameEn": "Mysuru"
+        },
+        {
+          "id": "KA-559",
+          "lgdCode": "559",
+          "nameEn": "Raichur"
+        },
+        {
+          "id": "KA-584",
+          "lgdCode": "584",
+          "nameEn": "Ramanagara"
+        },
+        {
+          "id": "KA-568",
+          "lgdCode": "568",
+          "nameEn": "Shivamogga"
+        },
+        {
+          "id": "KA-571",
+          "lgdCode": "571",
+          "nameEn": "Tumakuru"
+        },
+        {
+          "id": "KA-569",
+          "lgdCode": "569",
+          "nameEn": "Udupi"
+        },
+        {
+          "id": "KA-563",
+          "lgdCode": "563",
+          "nameEn": "Uttara Kannada"
+        },
+        {
+          "id": "KA-761",
+          "lgdCode": "761",
+          "nameEn": "Vijayanagara"
+        },
+        {
+          "id": "KA-557",
+          "lgdCode": "557",
+          "nameEn": "Vijayapura"
+        },
+        {
+          "id": "KA-580",
+          "lgdCode": "580",
+          "nameEn": "Yadgir"
+        }
+      ]
+    },
+    {
+      "id": "KL",
+      "lgdCode": "32",
+      "nameEn": "Kerala",
+      "nameHi": "केरल",
+      "districts": [
+        {
+          "id": "KL-598",
+          "lgdCode": "598",
+          "nameEn": "Alappuzha"
+        },
+        {
+          "id": "KL-595",
+          "lgdCode": "595",
+          "nameEn": "Ernakulam"
+        },
+        {
+          "id": "KL-596",
+          "lgdCode": "596",
+          "nameEn": "Idukki"
+        },
+        {
+          "id": "KL-589",
+          "lgdCode": "589",
+          "nameEn": "Kannur"
+        },
+        {
+          "id": "KL-588",
+          "lgdCode": "588",
+          "nameEn": "Kasaragod"
+        },
+        {
+          "id": "KL-600",
+          "lgdCode": "600",
+          "nameEn": "Kollam"
+        },
+        {
+          "id": "KL-597",
+          "lgdCode": "597",
+          "nameEn": "Kottayam"
+        },
+        {
+          "id": "KL-591",
+          "lgdCode": "591",
+          "nameEn": "Kozhikode"
+        },
+        {
+          "id": "KL-592",
+          "lgdCode": "592",
+          "nameEn": "Malappuram"
+        },
+        {
+          "id": "KL-593",
+          "lgdCode": "593",
+          "nameEn": "Palakkad"
+        },
+        {
+          "id": "KL-599",
+          "lgdCode": "599",
+          "nameEn": "Pathanamthitta"
+        },
+        {
+          "id": "KL-601",
+          "lgdCode": "601",
+          "nameEn": "Thiruvananthapuram"
+        },
+        {
+          "id": "KL-594",
+          "lgdCode": "594",
+          "nameEn": "Thrissur"
+        },
+        {
+          "id": "KL-590",
+          "lgdCode": "590",
+          "nameEn": "Wayanad"
+        }
+      ]
+    },
+    {
+      "id": "LA",
+      "lgdCode": "37",
+      "nameEn": "Ladakh",
+      "nameHi": "लद्दाख",
+      "districts": [
+        {
+          "id": "LA-004",
+          "lgdCode": "004",
+          "nameEn": "Kargil"
+        },
+        {
+          "id": "LA-003",
+          "lgdCode": "003",
+          "nameEn": "Leh"
+        }
+      ]
+    },
+    {
+      "id": "LD",
+      "lgdCode": "31",
+      "nameEn": "Lakshadweep",
+      "nameHi": "लक्षद्वीप",
+      "districts": [
+        {
+          "id": "LD-587",
+          "lgdCode": "587",
+          "nameEn": "Lakshadweep"
+        }
+      ]
+    },
+    {
+      "id": "MP",
+      "lgdCode": "23",
+      "nameEn": "Madhya Pradesh",
+      "nameHi": "मध्य प्रदेश",
+      "districts": [
+        {
+          "id": "MP-735",
+          "lgdCode": "735",
+          "nameEn": "Agar Malwa"
+        },
+        {
+          "id": "MP-465",
+          "lgdCode": "465",
+          "nameEn": "Alirajpur"
+        },
+        {
+          "id": "MP-461",
+          "lgdCode": "461",
+          "nameEn": "Anuppur"
+        },
+        {
+          "id": "MP-459",
+          "lgdCode": "459",
+          "nameEn": "Ashoknagar"
+        },
+        {
+          "id": "MP-457",
+          "lgdCode": "457",
+          "nameEn": "Balaghat"
+        },
+        {
+          "id": "MP-441",
+          "lgdCode": "441",
+          "nameEn": "Barwani"
+        },
+        {
+          "id": "MP-447",
+          "lgdCode": "447",
+          "nameEn": "Betul"
+        },
+        {
+          "id": "MP-420",
+          "lgdCode": "420",
+          "nameEn": "Bhind"
+        },
+        {
+          "id": "MP-444",
+          "lgdCode": "444",
+          "nameEn": "Bhopal"
+        },
+        {
+          "id": "MP-467",
+          "lgdCode": "467",
+          "nameEn": "Burhanpur"
+        },
+        {
+          "id": "MP-425",
+          "lgdCode": "425",
+          "nameEn": "Chhatarpur"
+        },
+        {
+          "id": "MP-455",
+          "lgdCode": "455",
+          "nameEn": "Chhindwara"
+        },
+        {
+          "id": "MP-428",
+          "lgdCode": "428",
+          "nameEn": "Damoh"
+        },
+        {
+          "id": "MP-422",
+          "lgdCode": "422",
+          "nameEn": "Datia"
+        },
+        {
+          "id": "MP-437",
+          "lgdCode": "437",
+          "nameEn": "Dewas"
+        },
+        {
+          "id": "MP-438",
+          "lgdCode": "438",
+          "nameEn": "Dhar"
+        },
+        {
+          "id": "MP-453",
+          "lgdCode": "453",
+          "nameEn": "Dindori"
+        },
+        {
+          "id": "MP-458",
+          "lgdCode": "458",
+          "nameEn": "Guna"
+        },
+        {
+          "id": "MP-421",
+          "lgdCode": "421",
+          "nameEn": "Gwalior"
+        },
+        {
+          "id": "MP-448",
+          "lgdCode": "448",
+          "nameEn": "Harda"
+        },
+        {
+          "id": "MP-439",
+          "lgdCode": "439",
+          "nameEn": "Indore"
+        },
+        {
+          "id": "MP-451",
+          "lgdCode": "451",
+          "nameEn": "Jabalpur"
+        },
+        {
+          "id": "MP-464",
+          "lgdCode": "464",
+          "nameEn": "Jhabua"
+        },
+        {
+          "id": "MP-450",
+          "lgdCode": "450",
+          "nameEn": "Katni"
+        },
+        {
+          "id": "MP-466",
+          "lgdCode": "466",
+          "nameEn": "Khandwa"
+        },
+        {
+          "id": "MP-440",
+          "lgdCode": "440",
+          "nameEn": "Khargone"
+        },
+        {
+          "id": "MP-768",
+          "lgdCode": "768",
+          "nameEn": "Maihar"
+        },
+        {
+          "id": "MP-454",
+          "lgdCode": "454",
+          "nameEn": "Mandla"
+        },
+        {
+          "id": "MP-433",
+          "lgdCode": "433",
+          "nameEn": "Mandsaur"
+        },
+        {
+          "id": "MP-767",
+          "lgdCode": "767",
+          "nameEn": "Mauganj"
+        },
+        {
+          "id": "MP-419",
+          "lgdCode": "419",
+          "nameEn": "Morena"
+        },
+        {
+          "id": "MP-449",
+          "lgdCode": "449",
+          "nameEn": "Narmadapuram"
+        },
+        {
+          "id": "MP-452",
+          "lgdCode": "452",
+          "nameEn": "Narsimhapur"
+        },
+        {
+          "id": "MP-432",
+          "lgdCode": "432",
+          "nameEn": "Neemuch"
+        },
+        {
+          "id": "MP-753",
+          "lgdCode": "753",
+          "nameEn": "Niwari"
+        },
+        {
+          "id": "MP-769",
+          "lgdCode": "769",
+          "nameEn": "Pandhurna"
+        },
+        {
+          "id": "MP-426",
+          "lgdCode": "426",
+          "nameEn": "Panna"
+        },
+        {
+          "id": "MP-446",
+          "lgdCode": "446",
+          "nameEn": "Raisen"
+        },
+        {
+          "id": "MP-442",
+          "lgdCode": "442",
+          "nameEn": "Rajgarh"
+        },
+        {
+          "id": "MP-434",
+          "lgdCode": "434",
+          "nameEn": "Ratlam"
+        },
+        {
+          "id": "MP-430",
+          "lgdCode": "430",
+          "nameEn": "Rewa"
+        },
+        {
+          "id": "MP-427",
+          "lgdCode": "427",
+          "nameEn": "Sagar"
+        },
+        {
+          "id": "MP-429",
+          "lgdCode": "429",
+          "nameEn": "Satna"
+        },
+        {
+          "id": "MP-445",
+          "lgdCode": "445",
+          "nameEn": "Sehore"
+        },
+        {
+          "id": "MP-456",
+          "lgdCode": "456",
+          "nameEn": "Seoni"
+        },
+        {
+          "id": "MP-460",
+          "lgdCode": "460",
+          "nameEn": "Shahdol"
+        },
+        {
+          "id": "MP-436",
+          "lgdCode": "436",
+          "nameEn": "Shajapur"
+        },
+        {
+          "id": "MP-418",
+          "lgdCode": "418",
+          "nameEn": "Sheopur"
+        },
+        {
+          "id": "MP-423",
+          "lgdCode": "423",
+          "nameEn": "Shivpuri"
+        },
+        {
+          "id": "MP-462",
+          "lgdCode": "462",
+          "nameEn": "Sidhi"
+        },
+        {
+          "id": "MP-463",
+          "lgdCode": "463",
+          "nameEn": "Singrauli"
+        },
+        {
+          "id": "MP-424",
+          "lgdCode": "424",
+          "nameEn": "Tikamgarh"
+        },
+        {
+          "id": "MP-435",
+          "lgdCode": "435",
+          "nameEn": "Ujjain"
+        },
+        {
+          "id": "MP-431",
+          "lgdCode": "431",
+          "nameEn": "Umaria"
+        },
+        {
+          "id": "MP-443",
+          "lgdCode": "443",
+          "nameEn": "Vidisha"
+        }
+      ]
+    },
+    {
+      "id": "MH",
+      "lgdCode": "27",
+      "nameEn": "Maharashtra",
+      "nameHi": "महाराष्ट्र",
+      "districts": [
+        {
+          "id": "MH-522",
+          "lgdCode": "522",
+          "nameEn": "Ahilyanagar"
+        },
+        {
+          "id": "MH-501",
+          "lgdCode": "501",
+          "nameEn": "Akola"
+        },
+        {
+          "id": "MH-503",
+          "lgdCode": "503",
+          "nameEn": "Amravati"
+        },
+        {
+          "id": "MH-523",
+          "lgdCode": "523",
+          "nameEn": "Beed"
+        },
+        {
+          "id": "MH-506",
+          "lgdCode": "506",
+          "nameEn": "Bhandara"
+        },
+        {
+          "id": "MH-500",
+          "lgdCode": "500",
+          "nameEn": "Buldhana"
+        },
+        {
+          "id": "MH-509",
+          "lgdCode": "509",
+          "nameEn": "Chandrapur"
+        },
+        {
+          "id": "MH-515",
+          "lgdCode": "515",
+          "nameEn": "Chhatrapati Sambhaji Nagar"
+        },
+        {
+          "id": "MH-525",
+          "lgdCode": "525",
+          "nameEn": "Dharashiv"
+        },
+        {
+          "id": "MH-498",
+          "lgdCode": "498",
+          "nameEn": "Dhule"
+        },
+        {
+          "id": "MH-508",
+          "lgdCode": "508",
+          "nameEn": "Gadchiroli"
+        },
+        {
+          "id": "MH-507",
+          "lgdCode": "507",
+          "nameEn": "Gondia"
+        },
+        {
+          "id": "MH-512",
+          "lgdCode": "512",
+          "nameEn": "Hingoli"
+        },
+        {
+          "id": "MH-499",
+          "lgdCode": "499",
+          "nameEn": "Jalgaon"
+        },
+        {
+          "id": "MH-514",
+          "lgdCode": "514",
+          "nameEn": "Jalna"
+        },
+        {
+          "id": "MH-530",
+          "lgdCode": "530",
+          "nameEn": "Kolhapur"
+        },
+        {
+          "id": "MH-524",
+          "lgdCode": "524",
+          "nameEn": "Latur"
+        },
+        {
+          "id": "MH-519",
+          "lgdCode": "519",
+          "nameEn": "Mumbai"
+        },
+        {
+          "id": "MH-518",
+          "lgdCode": "518",
+          "nameEn": "Mumbai Suburban"
+        },
+        {
+          "id": "MH-505",
+          "lgdCode": "505",
+          "nameEn": "Nagpur"
+        },
+        {
+          "id": "MH-511",
+          "lgdCode": "511",
+          "nameEn": "Nanded"
+        },
+        {
+          "id": "MH-497",
+          "lgdCode": "497",
+          "nameEn": "Nandurbar"
+        },
+        {
+          "id": "MH-516",
+          "lgdCode": "516",
+          "nameEn": "Nashik"
+        },
+        {
+          "id": "MH-681",
+          "lgdCode": "681",
+          "nameEn": "Palghar"
+        },
+        {
+          "id": "MH-513",
+          "lgdCode": "513",
+          "nameEn": "Parbhani"
+        },
+        {
+          "id": "MH-521",
+          "lgdCode": "521",
+          "nameEn": "Pune"
+        },
+        {
+          "id": "MH-520",
+          "lgdCode": "520",
+          "nameEn": "Raigad"
+        },
+        {
+          "id": "MH-528",
+          "lgdCode": "528",
+          "nameEn": "Ratnagiri"
+        },
+        {
+          "id": "MH-531",
+          "lgdCode": "531",
+          "nameEn": "Sangli"
+        },
+        {
+          "id": "MH-527",
+          "lgdCode": "527",
+          "nameEn": "Satara"
+        },
+        {
+          "id": "MH-529",
+          "lgdCode": "529",
+          "nameEn": "Sindhudurg"
+        },
+        {
+          "id": "MH-526",
+          "lgdCode": "526",
+          "nameEn": "Solapur"
+        },
+        {
+          "id": "MH-517",
+          "lgdCode": "517",
+          "nameEn": "Thane"
+        },
+        {
+          "id": "MH-504",
+          "lgdCode": "504",
+          "nameEn": "Wardha"
+        },
+        {
+          "id": "MH-502",
+          "lgdCode": "502",
+          "nameEn": "Washim"
+        },
+        {
+          "id": "MH-510",
+          "lgdCode": "510",
+          "nameEn": "Yavatmal"
+        }
+      ]
+    },
+    {
+      "id": "MN",
+      "lgdCode": "14",
+      "nameEn": "Manipur",
+      "nameHi": "मणिपुर",
+      "districts": [
+        {
+          "id": "MN-275",
+          "lgdCode": "275",
+          "nameEn": "Bishnupur"
+        },
+        {
+          "id": "MN-280",
+          "lgdCode": "280",
+          "nameEn": "Chandel"
+        },
+        {
+          "id": "MN-274",
+          "lgdCode": "274",
+          "nameEn": "Churachandpur"
+        },
+        {
+          "id": "MN-278",
+          "lgdCode": "278",
+          "nameEn": "Imphal East"
+        },
+        {
+          "id": "MN-277",
+          "lgdCode": "277",
+          "nameEn": "Imphal West"
+        },
+        {
+          "id": "MN-658",
+          "lgdCode": "658",
+          "nameEn": "Jiribam"
+        },
+        {
+          "id": "MN-651",
+          "lgdCode": "651",
+          "nameEn": "Kakching"
+        },
+        {
+          "id": "MN-670",
+          "lgdCode": "670",
+          "nameEn": "Kamjang"
+        },
+        {
+          "id": "MN-679",
+          "lgdCode": "679",
+          "nameEn": "Kangpokpi"
+        },
+        {
+          "id": "MN-659",
+          "lgdCode": "659",
+          "nameEn": "Noney"
+        },
+        {
+          "id": "MN-718",
+          "lgdCode": "718",
+          "nameEn": "Pherzawl"
+        },
+        {
+          "id": "MN-272",
+          "lgdCode": "272",
+          "nameEn": "Senapati"
+        },
+        {
+          "id": "MN-273",
+          "lgdCode": "273",
+          "nameEn": "Tamenglong"
+        },
+        {
+          "id": "MN-667",
+          "lgdCode": "667",
+          "nameEn": "Tengnoupal"
+        },
+        {
+          "id": "MN-276",
+          "lgdCode": "276",
+          "nameEn": "Thoubal"
+        },
+        {
+          "id": "MN-279",
+          "lgdCode": "279",
+          "nameEn": "Ukhrul"
+        }
+      ]
+    },
+    {
+      "id": "ML",
+      "lgdCode": "17",
+      "nameEn": "Meghalaya",
+      "nameHi": "मेघालय",
+      "districts": [
+        {
+          "id": "ML-294",
+          "lgdCode": "294",
+          "nameEn": "East Garo Hills"
+        },
+        {
+          "id": "ML-666",
+          "lgdCode": "666",
+          "nameEn": "East Jaintia Hills"
+        },
+        {
+          "id": "ML-298",
+          "lgdCode": "298",
+          "nameEn": "East Khasi Hills"
+        },
+        {
+          "id": "ML-765",
+          "lgdCode": "765",
+          "nameEn": "Eastern West Khasi Hills"
+        },
+        {
+          "id": "ML-674",
+          "lgdCode": "674",
+          "nameEn": "North Garo Hills"
+        },
+        {
+          "id": "ML-297",
+          "lgdCode": "297",
+          "nameEn": "Ri Bhoi"
+        },
+        {
+          "id": "ML-295",
+          "lgdCode": "295",
+          "nameEn": "South Garo Hills"
+        },
+        {
+          "id": "ML-660",
+          "lgdCode": "660",
+          "nameEn": "South West Garo Hills"
+        },
+        {
+          "id": "ML-668",
+          "lgdCode": "668",
+          "nameEn": "South West Khasi Hills"
+        },
+        {
+          "id": "ML-293",
+          "lgdCode": "293",
+          "nameEn": "West Garo Hills"
+        },
+        {
+          "id": "ML-299",
+          "lgdCode": "299",
+          "nameEn": "West Jaintia Hills"
+        },
+        {
+          "id": "ML-296",
+          "lgdCode": "296",
+          "nameEn": "West Khasi Hills"
+        }
+      ]
+    },
+    {
+      "id": "MZ",
+      "lgdCode": "15",
+      "nameEn": "Mizoram",
+      "nameHi": "मिज़ोरम",
+      "districts": [
+        {
+          "id": "MZ-283",
+          "lgdCode": "283",
+          "nameEn": "Aizawl"
+        },
+        {
+          "id": "MZ-284",
+          "lgdCode": "284",
+          "nameEn": "Champhai"
+        },
+        {
+          "id": "MZ-713",
+          "lgdCode": "713",
+          "nameEn": "Hnahthial"
+        },
+        {
+          "id": "MZ-703",
+          "lgdCode": "703",
+          "nameEn": "Khawzawl"
+        },
+        {
+          "id": "MZ-282",
+          "lgdCode": "282",
+          "nameEn": "Kolasib"
+        },
+        {
+          "id": "MZ-287",
+          "lgdCode": "287",
+          "nameEn": "Lawngtlai"
+        },
+        {
+          "id": "MZ-286",
+          "lgdCode": "286",
+          "nameEn": "Lunglei"
+        },
+        {
+          "id": "MZ-281",
+          "lgdCode": "281",
+          "nameEn": "Mamit"
+        },
+        {
+          "id": "MZ-288",
+          "lgdCode": "288",
+          "nameEn": "Saiha"
+        },
+        {
+          "id": "MZ-682",
+          "lgdCode": "682",
+          "nameEn": "Saitual"
+        },
+        {
+          "id": "MZ-285",
+          "lgdCode": "285",
+          "nameEn": "Serchhip"
+        }
+      ]
+    },
+    {
+      "id": "NL",
+      "lgdCode": "13",
+      "nameEn": "Nagaland",
+      "nameHi": "नागालैंड",
+      "districts": [
+        {
+          "id": "NL-711",
+          "lgdCode": "711",
+          "nameEn": "Chumoukedima"
+        },
+        {
+          "id": "NL-265",
+          "lgdCode": "265",
+          "nameEn": "Dimapur"
+        },
+        {
+          "id": "NL-269",
+          "lgdCode": "269",
+          "nameEn": "Kiphire"
+        },
+        {
+          "id": "NL-270",
+          "lgdCode": "270",
+          "nameEn": "Kohima"
+        },
+        {
+          "id": "NL-268",
+          "lgdCode": "268",
+          "nameEn": "Longleng"
+        },
+        {
+          "id": "NL-262",
+          "lgdCode": "262",
+          "nameEn": "Mokokchung"
+        },
+        {
+          "id": "NL-261",
+          "lgdCode": "261",
+          "nameEn": "Mon"
+        },
+        {
+          "id": "NL-709",
+          "lgdCode": "709",
+          "nameEn": "Niuland"
+        },
+        {
+          "id": "NL-708",
+          "lgdCode": "708",
+          "nameEn": "Noklak"
+        },
+        {
+          "id": "NL-271",
+          "lgdCode": "271",
+          "nameEn": "Peren"
+        },
+        {
+          "id": "NL-266",
+          "lgdCode": "266",
+          "nameEn": "Phek"
+        },
+        {
+          "id": "NL-712",
+          "lgdCode": "712",
+          "nameEn": "Shamator"
+        },
+        {
+          "id": "NL-710",
+          "lgdCode": "710",
+          "nameEn": "Tseminyu"
+        },
+        {
+          "id": "NL-267",
+          "lgdCode": "267",
+          "nameEn": "Tuensang"
+        },
+        {
+          "id": "NL-264",
+          "lgdCode": "264",
+          "nameEn": "Wokha"
+        },
+        {
+          "id": "NL-263",
+          "lgdCode": "263",
+          "nameEn": "Zunheboto"
+        }
+      ]
+    },
+    {
+      "id": "OR",
+      "lgdCode": "21",
+      "nameEn": "Odisha",
+      "nameHi": "ओडिशा",
+      "districts": [
+        {
+          "id": "OR-384",
+          "lgdCode": "384",
+          "nameEn": "Anugul"
+        },
+        {
+          "id": "OR-393",
+          "lgdCode": "393",
+          "nameEn": "Balangir"
+        },
+        {
+          "id": "OR-377",
+          "lgdCode": "377",
+          "nameEn": "Balasore"
+        },
+        {
+          "id": "OR-370",
+          "lgdCode": "370",
+          "nameEn": "Bargarh"
+        },
+        {
+          "id": "OR-378",
+          "lgdCode": "378",
+          "nameEn": "Bhadrak"
+        },
+        {
+          "id": "OR-391",
+          "lgdCode": "391",
+          "nameEn": "Boudh"
+        },
+        {
+          "id": "OR-381",
+          "lgdCode": "381",
+          "nameEn": "Cuttack"
+        },
+        {
+          "id": "OR-373",
+          "lgdCode": "373",
+          "nameEn": "Deogarh"
+        },
+        {
+          "id": "OR-383",
+          "lgdCode": "383",
+          "nameEn": "Dhenkanal"
+        },
+        {
+          "id": "OR-389",
+          "lgdCode": "389",
+          "nameEn": "Gajapati"
+        },
+        {
+          "id": "OR-388",
+          "lgdCode": "388",
+          "nameEn": "Ganjam"
+        },
+        {
+          "id": "OR-380",
+          "lgdCode": "380",
+          "nameEn": "Jagatsinghpur"
+        },
+        {
+          "id": "OR-382",
+          "lgdCode": "382",
+          "nameEn": "Jajapur"
+        },
+        {
+          "id": "OR-371",
+          "lgdCode": "371",
+          "nameEn": "Jharsuguda"
+        },
+        {
+          "id": "OR-395",
+          "lgdCode": "395",
+          "nameEn": "Kalahandi"
+        },
+        {
+          "id": "OR-390",
+          "lgdCode": "390",
+          "nameEn": "Kandhamal"
+        },
+        {
+          "id": "OR-379",
+          "lgdCode": "379",
+          "nameEn": "Kendrapara"
+        },
+        {
+          "id": "OR-375",
+          "lgdCode": "375",
+          "nameEn": "Keonjhar (Kendujhar)"
+        },
+        {
+          "id": "OR-386",
+          "lgdCode": "386",
+          "nameEn": "Khordha"
+        },
+        {
+          "id": "OR-398",
+          "lgdCode": "398",
+          "nameEn": "Koraput"
+        },
+        {
+          "id": "OR-399",
+          "lgdCode": "399",
+          "nameEn": "Malkangiri"
+        },
+        {
+          "id": "OR-376",
+          "lgdCode": "376",
+          "nameEn": "Mayurbhanj"
+        },
+        {
+          "id": "OR-397",
+          "lgdCode": "397",
+          "nameEn": "Nabarangapur"
+        },
+        {
+          "id": "OR-385",
+          "lgdCode": "385",
+          "nameEn": "Nayagarh"
+        },
+        {
+          "id": "OR-394",
+          "lgdCode": "394",
+          "nameEn": "Nuaparha"
+        },
+        {
+          "id": "OR-387",
+          "lgdCode": "387",
+          "nameEn": "Puri"
+        },
+        {
+          "id": "OR-396",
+          "lgdCode": "396",
+          "nameEn": "Rayagarha"
+        },
+        {
+          "id": "OR-372",
+          "lgdCode": "372",
+          "nameEn": "Sambalpur"
+        },
+        {
+          "id": "OR-392",
+          "lgdCode": "392",
+          "nameEn": "Subarnapur"
+        },
+        {
+          "id": "OR-374",
+          "lgdCode": "374",
+          "nameEn": "Sundargarh"
+        }
+      ]
+    },
+    {
+      "id": "PY",
+      "lgdCode": "34",
+      "nameEn": "Puducherry",
+      "nameHi": "पुडुचेरी",
+      "districts": [
+        {
+          "id": "PY-637",
+          "lgdCode": "637",
+          "nameEn": "Karaikal"
+        },
+        {
+          "id": "PY-MAHE",
+          "lgdCode": null,
+          "nameEn": "Mahe"
+        },
+        {
+          "id": "PY-635",
+          "lgdCode": "635",
+          "nameEn": "Puducherry"
+        },
+        {
+          "id": "PY-YANAM",
+          "lgdCode": null,
+          "nameEn": "Yanam"
+        }
+      ]
+    },
+    {
+      "id": "PB",
+      "lgdCode": "03",
+      "nameEn": "Punjab",
+      "nameHi": "पंजाब",
+      "districts": [
+        {
+          "id": "PB-049",
+          "lgdCode": "049",
+          "nameEn": "Amritsar"
+        },
+        {
+          "id": "PB-054",
+          "lgdCode": "054",
+          "nameEn": "Barnala"
+        },
+        {
+          "id": "PB-046",
+          "lgdCode": "046",
+          "nameEn": "Bathinda"
+        },
+        {
+          "id": "PB-045",
+          "lgdCode": "045",
+          "nameEn": "Faridkot"
+        },
+        {
+          "id": "PB-040",
+          "lgdCode": "040",
+          "nameEn": "Fatehgarh Sahib"
+        },
+        {
+          "id": "PB-673",
+          "lgdCode": "673",
+          "nameEn": "Fazilka"
+        },
+        {
+          "id": "PB-043",
+          "lgdCode": "043",
+          "nameEn": "Firozpur"
+        },
+        {
+          "id": "PB-035",
+          "lgdCode": "035",
+          "nameEn": "Gurdaspur"
+        },
+        {
+          "id": "PB-038",
+          "lgdCode": "038",
+          "nameEn": "Hoshiarpur"
+        },
+        {
+          "id": "PB-037",
+          "lgdCode": "037",
+          "nameEn": "Jalandhar"
+        },
+        {
+          "id": "PB-036",
+          "lgdCode": "036",
+          "nameEn": "Kapurthala"
+        },
+        {
+          "id": "PB-041",
+          "lgdCode": "041",
+          "nameEn": "Ludhiana"
+        },
+        {
+          "id": "PB-748",
+          "lgdCode": "748",
+          "nameEn": "Malerkotla"
+        },
+        {
+          "id": "PB-047",
+          "lgdCode": "047",
+          "nameEn": "Mansa"
+        },
+        {
+          "id": "PB-042",
+          "lgdCode": "042",
+          "nameEn": "Moga"
+        },
+        {
+          "id": "PB-678",
+          "lgdCode": "678",
+          "nameEn": "Pathankot"
+        },
+        {
+          "id": "PB-048",
+          "lgdCode": "048",
+          "nameEn": "Patiala"
+        },
+        {
+          "id": "PB-051",
+          "lgdCode": "051",
+          "nameEn": "Rupnagar"
+        },
+        {
+          "id": "PB-053",
+          "lgdCode": "053",
+          "nameEn": "Sangrur"
+        },
+        {
+          "id": "PB-052",
+          "lgdCode": "052",
+          "nameEn": "Sas Nagar (Sahibzada Ajit Singh Nagar)"
+        },
+        {
+          "id": "PB-039",
+          "lgdCode": "039",
+          "nameEn": "Shahid Bhagat Singh Nagar"
+        },
+        {
+          "id": "PB-044",
+          "lgdCode": "044",
+          "nameEn": "Sri Muktsar Sahib"
+        },
+        {
+          "id": "PB-050",
+          "lgdCode": "050",
+          "nameEn": "Tarn Taran"
+        }
+      ]
+    },
+    {
+      "id": "RJ",
+      "lgdCode": "08",
+      "nameEn": "Rajasthan",
+      "nameHi": "राजस्थान",
+      "districts": [
+        {
+          "id": "RJ-119",
+          "lgdCode": "119",
+          "nameEn": "Ajmer"
+        },
+        {
+          "id": "RJ-104",
+          "lgdCode": "104",
+          "nameEn": "Alwar"
+        },
+        {
+          "id": "RJ-785",
+          "lgdCode": "785",
+          "nameEn": "Balotra"
+        },
+        {
+          "id": "RJ-125",
+          "lgdCode": "125",
+          "nameEn": "Banswara"
+        },
+        {
+          "id": "RJ-128",
+          "lgdCode": "128",
+          "nameEn": "Baran"
+        },
+        {
+          "id": "RJ-115",
+          "lgdCode": "115",
+          "nameEn": "Barmer"
+        },
+        {
+          "id": "RJ-779",
+          "lgdCode": "779",
+          "nameEn": "Beawar"
+        },
+        {
+          "id": "RJ-105",
+          "lgdCode": "105",
+          "nameEn": "Bharatpur"
+        },
+        {
+          "id": "RJ-122",
+          "lgdCode": "122",
+          "nameEn": "Bhilwara"
+        },
+        {
+          "id": "RJ-101",
+          "lgdCode": "101",
+          "nameEn": "Bikaner"
+        },
+        {
+          "id": "RJ-121",
+          "lgdCode": "121",
+          "nameEn": "Bundi"
+        },
+        {
+          "id": "RJ-126",
+          "lgdCode": "126",
+          "nameEn": "Chittaurgarh"
+        },
+        {
+          "id": "RJ-102",
+          "lgdCode": "102",
+          "nameEn": "Churu"
+        },
+        {
+          "id": "RJ-109",
+          "lgdCode": "109",
+          "nameEn": "Dausa"
+        },
+        {
+          "id": "RJ-774",
+          "lgdCode": "774",
+          "nameEn": "Deeg"
+        },
+        {
+          "id": "RJ-106",
+          "lgdCode": "106",
+          "nameEn": "Dhaulpur"
+        },
+        {
+          "id": "RJ-787",
+          "lgdCode": "787",
+          "nameEn": "Didwana-Kuchaman"
+        },
+        {
+          "id": "RJ-124",
+          "lgdCode": "124",
+          "nameEn": "Dungarpur"
+        },
+        {
+          "id": "RJ-099",
+          "lgdCode": "099",
+          "nameEn": "Ganganagar"
+        },
+        {
+          "id": "RJ-100",
+          "lgdCode": "100",
+          "nameEn": "Hanumangarh"
+        },
+        {
+          "id": "RJ-110",
+          "lgdCode": "110",
+          "nameEn": "Jaipur"
+        },
+        {
+          "id": "RJ-114",
+          "lgdCode": "114",
+          "nameEn": "Jaisalmer"
+        },
+        {
+          "id": "RJ-116",
+          "lgdCode": "116",
+          "nameEn": "Jalor"
+        },
+        {
+          "id": "RJ-129",
+          "lgdCode": "129",
+          "nameEn": "Jhalawar"
+        },
+        {
+          "id": "RJ-103",
+          "lgdCode": "103",
+          "nameEn": "Jhunjhunun"
+        },
+        {
+          "id": "RJ-113",
+          "lgdCode": "113",
+          "nameEn": "Jodhpur"
+        },
+        {
+          "id": "RJ-107",
+          "lgdCode": "107",
+          "nameEn": "Karauli"
+        },
+        {
+          "id": "RJ-777",
+          "lgdCode": "777",
+          "nameEn": "Khairthal-Tijara"
+        },
+        {
+          "id": "RJ-127",
+          "lgdCode": "127",
+          "nameEn": "Kota"
+        },
+        {
+          "id": "RJ-780",
+          "lgdCode": "780",
+          "nameEn": "Kotputli-Behror"
+        },
+        {
+          "id": "RJ-112",
+          "lgdCode": "112",
+          "nameEn": "Nagaur"
+        },
+        {
+          "id": "RJ-118",
+          "lgdCode": "118",
+          "nameEn": "Pali"
+        },
+        {
+          "id": "RJ-783",
+          "lgdCode": "783",
+          "nameEn": "Phalodi"
+        },
+        {
+          "id": "RJ-131",
+          "lgdCode": "131",
+          "nameEn": "Pratapgarh"
+        },
+        {
+          "id": "RJ-123",
+          "lgdCode": "123",
+          "nameEn": "Rajsamand"
+        },
+        {
+          "id": "RJ-775",
+          "lgdCode": "775",
+          "nameEn": "Salumbar"
+        },
+        {
+          "id": "RJ-108",
+          "lgdCode": "108",
+          "nameEn": "Sawai Madhopur"
+        },
+        {
+          "id": "RJ-111",
+          "lgdCode": "111",
+          "nameEn": "Sikar"
+        },
+        {
+          "id": "RJ-117",
+          "lgdCode": "117",
+          "nameEn": "Sirohi"
+        },
+        {
+          "id": "RJ-120",
+          "lgdCode": "120",
+          "nameEn": "Tonk"
+        },
+        {
+          "id": "RJ-130",
+          "lgdCode": "130",
+          "nameEn": "Udaipur"
+        }
+      ]
+    },
+    {
+      "id": "SK",
+      "lgdCode": "11",
+      "nameEn": "Sikkim",
+      "nameHi": "सिक्किम",
+      "districts": [
+        {
+          "id": "SK-244",
+          "lgdCode": "244",
+          "nameEn": "Gangtok"
+        },
+        {
+          "id": "SK-242",
+          "lgdCode": "242",
+          "nameEn": "Gyalshing"
+        },
+        {
+          "id": "SK-241",
+          "lgdCode": "241",
+          "nameEn": "Mangan"
+        },
+        {
+          "id": "SK-243",
+          "lgdCode": "243",
+          "nameEn": "Namchi"
+        },
+        {
+          "id": "SK-702",
+          "lgdCode": "702",
+          "nameEn": "Pakyong"
+        },
+        {
+          "id": "SK-701",
+          "lgdCode": "701",
+          "nameEn": "Soreng"
+        }
+      ]
+    },
+    {
+      "id": "TN",
+      "lgdCode": "33",
+      "nameEn": "Tamil Nadu",
+      "nameHi": "तमिलनाडु",
+      "districts": [
+        {
+          "id": "TN-616",
+          "lgdCode": "616",
+          "nameEn": "Ariyalur"
+        },
+        {
+          "id": "TN-754",
+          "lgdCode": "754",
+          "nameEn": "Chengalpattu"
+        },
+        {
+          "id": "TN-603",
+          "lgdCode": "603",
+          "nameEn": "Chennai"
+        },
+        {
+          "id": "TN-632",
+          "lgdCode": "632",
+          "nameEn": "Coimbatore"
+        },
+        {
+          "id": "TN-617",
+          "lgdCode": "617",
+          "nameEn": "Cuddalore"
+        },
+        {
+          "id": "TN-630",
+          "lgdCode": "630",
+          "nameEn": "Dharmapuri"
+        },
+        {
+          "id": "TN-612",
+          "lgdCode": "612",
+          "nameEn": "Dindigul"
+        },
+        {
+          "id": "TN-610",
+          "lgdCode": "610",
+          "nameEn": "Erode"
+        },
+        {
+          "id": "TN-760",
+          "lgdCode": "760",
+          "nameEn": "Kallakurichi"
+        },
+        {
+          "id": "TN-604",
+          "lgdCode": "604",
+          "nameEn": "Kancheepuram"
+        },
+        {
+          "id": "TN-629",
+          "lgdCode": "629",
+          "nameEn": "Kanniyakumari"
+        },
+        {
+          "id": "TN-613",
+          "lgdCode": "613",
+          "nameEn": "Karur"
+        },
+        {
+          "id": "TN-631",
+          "lgdCode": "631",
+          "nameEn": "Krishnagiri"
+        },
+        {
+          "id": "TN-623",
+          "lgdCode": "623",
+          "nameEn": "Madurai"
+        },
+        {
+          "id": "TN-696",
+          "lgdCode": "696",
+          "nameEn": "Mayiladuthurai"
+        },
+        {
+          "id": "TN-618",
+          "lgdCode": "618",
+          "nameEn": "Nagapattinam"
+        },
+        {
+          "id": "TN-609",
+          "lgdCode": "609",
+          "nameEn": "Namakkal"
+        },
+        {
+          "id": "TN-615",
+          "lgdCode": "615",
+          "nameEn": "Perambalur"
+        },
+        {
+          "id": "TN-621",
+          "lgdCode": "621",
+          "nameEn": "Pudukkottai"
+        },
+        {
+          "id": "TN-626",
+          "lgdCode": "626",
+          "nameEn": "Ramanathapuram"
+        },
+        {
+          "id": "TN-750",
+          "lgdCode": "750",
+          "nameEn": "Ranipet"
+        },
+        {
+          "id": "TN-608",
+          "lgdCode": "608",
+          "nameEn": "Salem"
+        },
+        {
+          "id": "TN-622",
+          "lgdCode": "622",
+          "nameEn": "Sivaganga"
+        },
+        {
+          "id": "TN-764",
+          "lgdCode": "764",
+          "nameEn": "Tenkasi"
+        },
+        {
+          "id": "TN-620",
+          "lgdCode": "620",
+          "nameEn": "Thanjavur"
+        },
+        {
+          "id": "TN-611",
+          "lgdCode": "611",
+          "nameEn": "The Nilgiris"
+        },
+        {
+          "id": "TN-624",
+          "lgdCode": "624",
+          "nameEn": "Theni"
+        },
+        {
+          "id": "TN-619",
+          "lgdCode": "619",
+          "nameEn": "Thiruvarur"
+        },
+        {
+          "id": "TN-627",
+          "lgdCode": "627",
+          "nameEn": "Thoothukudi"
+        },
+        {
+          "id": "TN-614",
+          "lgdCode": "614",
+          "nameEn": "Tiruchirappalli"
+        },
+        {
+          "id": "TN-628",
+          "lgdCode": "628",
+          "nameEn": "Tirunelveli"
+        },
+        {
+          "id": "TN-751",
+          "lgdCode": "751",
+          "nameEn": "Tirupathur"
+        },
+        {
+          "id": "TN-633",
+          "lgdCode": "633",
+          "nameEn": "Tiruppur"
+        },
+        {
+          "id": "TN-602",
+          "lgdCode": "602",
+          "nameEn": "Tiruvallur"
+        },
+        {
+          "id": "TN-606",
+          "lgdCode": "606",
+          "nameEn": "Tiruvannamalai"
+        },
+        {
+          "id": "TN-605",
+          "lgdCode": "605",
+          "nameEn": "Vellore"
+        },
+        {
+          "id": "TN-607",
+          "lgdCode": "607",
+          "nameEn": "Viluppuram"
+        },
+        {
+          "id": "TN-625",
+          "lgdCode": "625",
+          "nameEn": "Virudhunagar"
+        }
+      ]
+    },
+    {
+      "id": "TS",
+      "lgdCode": "36",
+      "nameEn": "Telangana",
+      "nameHi": "तेलंगाना",
+      "districts": [
+        {
+          "id": "TS-532",
+          "lgdCode": "532",
+          "nameEn": "Adilabad"
+        },
+        {
+          "id": "TS-739",
+          "lgdCode": "739",
+          "nameEn": "Bhadradri Kothagudem"
+        },
+        {
+          "id": "TS-731",
+          "lgdCode": "731",
+          "nameEn": "Hanumakonda"
+        },
+        {
+          "id": "TS-536",
+          "lgdCode": "536",
+          "nameEn": "Hyderabad"
+        },
+        {
+          "id": "TS-714",
+          "lgdCode": "714",
+          "nameEn": "Jagtial"
+        },
+        {
+          "id": "TS-737",
+          "lgdCode": "737",
+          "nameEn": "Jangaon"
+        },
+        {
+          "id": "TS-736",
+          "lgdCode": "736",
+          "nameEn": "Jayashankar Bhupalpalli"
+        },
+        {
+          "id": "TS-744",
+          "lgdCode": "744",
+          "nameEn": "Jogulamba Gadwal"
+        },
+        {
+          "id": "TS-719",
+          "lgdCode": "719",
+          "nameEn": "Kamareddy"
+        },
+        {
+          "id": "TS-534",
+          "lgdCode": "534",
+          "nameEn": "Karimnagar"
+        },
+        {
+          "id": "TS-541",
+          "lgdCode": "541",
+          "nameEn": "Khammam"
+        },
+        {
+          "id": "TS-705",
+          "lgdCode": "705",
+          "nameEn": "Kumuram Bheem"
+        },
+        {
+          "id": "TS-738",
+          "lgdCode": "738",
+          "nameEn": "Mahabubabad"
+        },
+        {
+          "id": "TS-538",
+          "lgdCode": "538",
+          "nameEn": "Mahbubnagar"
+        },
+        {
+          "id": "TS-697",
+          "lgdCode": "697",
+          "nameEn": "Mancherial"
+        },
+        {
+          "id": "TS-535",
+          "lgdCode": "535",
+          "nameEn": "Medak"
+        },
+        {
+          "id": "TS-749",
+          "lgdCode": "749",
+          "nameEn": "Medchal-Malkajgiri"
+        },
+        {
+          "id": "TS-762",
+          "lgdCode": "762",
+          "nameEn": "Mulugu"
+        },
+        {
+          "id": "TS-743",
+          "lgdCode": "743",
+          "nameEn": "Nagarkurnool"
+        },
+        {
+          "id": "TS-539",
+          "lgdCode": "539",
+          "nameEn": "Nalgonda"
+        },
+        {
+          "id": "TS-763",
+          "lgdCode": "763",
+          "nameEn": "Narayanpet"
+        },
+        {
+          "id": "TS-700",
+          "lgdCode": "700",
+          "nameEn": "Nirmal"
+        },
+        {
+          "id": "TS-533",
+          "lgdCode": "533",
+          "nameEn": "Nizamabad"
+        },
+        {
+          "id": "TS-715",
+          "lgdCode": "715",
+          "nameEn": "Peddapalli"
+        },
+        {
+          "id": "TS-717",
+          "lgdCode": "717",
+          "nameEn": "Rajanna Sircilla"
+        },
+        {
+          "id": "TS-537",
+          "lgdCode": "537",
+          "nameEn": "Rangareddy"
+        },
+        {
+          "id": "TS-740",
+          "lgdCode": "740",
+          "nameEn": "Sangareddy"
+        },
+        {
+          "id": "TS-741",
+          "lgdCode": "741",
+          "nameEn": "Siddipet"
+        },
+        {
+          "id": "TS-745",
+          "lgdCode": "745",
+          "nameEn": "Suryapet"
+        },
+        {
+          "id": "TS-747",
+          "lgdCode": "747",
+          "nameEn": "Vikarabad"
+        },
+        {
+          "id": "TS-742",
+          "lgdCode": "742",
+          "nameEn": "Wanaparthy"
+        },
+        {
+          "id": "TS-540",
+          "lgdCode": "540",
+          "nameEn": "Warangal"
+        },
+        {
+          "id": "TS-746",
+          "lgdCode": "746",
+          "nameEn": "Yadadri Bhuvanagiri"
+        }
+      ]
+    },
+    {
+      "id": "TR",
+      "lgdCode": "16",
+      "nameEn": "Tripura",
+      "nameHi": "त्रिपुरा",
+      "districts": [
+        {
+          "id": "TR-291",
+          "lgdCode": "291",
+          "nameEn": "Dhalai"
+        },
+        {
+          "id": "TR-725",
+          "lgdCode": "725",
+          "nameEn": "Gomti"
+        },
+        {
+          "id": "TR-698",
+          "lgdCode": "698",
+          "nameEn": "Khowai"
+        },
+        {
+          "id": "TR-292",
+          "lgdCode": "292",
+          "nameEn": "North Tripura"
+        },
+        {
+          "id": "TR-699",
+          "lgdCode": "699",
+          "nameEn": "Sepahijala"
+        },
+        {
+          "id": "TR-290",
+          "lgdCode": "290",
+          "nameEn": "South Tripura"
+        },
+        {
+          "id": "TR-706",
+          "lgdCode": "706",
+          "nameEn": "Unakoti"
+        },
+        {
+          "id": "TR-289",
+          "lgdCode": "289",
+          "nameEn": "West Tripura"
+        }
+      ]
+    },
+    {
+      "id": "UP",
+      "lgdCode": "09",
+      "nameEn": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश",
+      "districts": [
+        {
+          "id": "UP-146",
+          "lgdCode": "146",
+          "nameEn": "Agra"
+        },
+        {
+          "id": "UP-143",
+          "lgdCode": "143",
+          "nameEn": "Aligarh"
+        },
+        {
+          "id": "UP-178",
+          "lgdCode": "178",
+          "nameEn": "Ambedkar Nagar"
+        },
+        {
+          "id": "UP-661",
+          "lgdCode": "661",
+          "nameEn": "Amethi"
+        },
+        {
+          "id": "UP-137",
+          "lgdCode": "137",
+          "nameEn": "Amroha"
+        },
+        {
+          "id": "UP-162",
+          "lgdCode": "162",
+          "nameEn": "Auraiya"
+        },
+        {
+          "id": "UP-177",
+          "lgdCode": "177",
+          "nameEn": "Ayodhya"
+        },
+        {
+          "id": "UP-191",
+          "lgdCode": "191",
+          "nameEn": "Azamgarh"
+        },
+        {
+          "id": "UP-139",
+          "lgdCode": "139",
+          "nameEn": "Baghpat"
+        },
+        {
+          "id": "UP-180",
+          "lgdCode": "180",
+          "nameEn": "Bahraich"
+        },
+        {
+          "id": "UP-193",
+          "lgdCode": "193",
+          "nameEn": "Ballia"
+        },
+        {
+          "id": "UP-182",
+          "lgdCode": "182",
+          "nameEn": "Balrampur"
+        },
+        {
+          "id": "UP-170",
+          "lgdCode": "170",
+          "nameEn": "Banda"
+        },
+        {
+          "id": "UP-176",
+          "lgdCode": "176",
+          "nameEn": "Barabanki"
+        },
+        {
+          "id": "UP-150",
+          "lgdCode": "150",
+          "nameEn": "Bareilly"
+        },
+        {
+          "id": "UP-185",
+          "lgdCode": "185",
+          "nameEn": "Basti"
+        },
+        {
+          "id": "UP-198",
+          "lgdCode": "198",
+          "nameEn": "Bhadohi"
+        },
+        {
+          "id": "UP-134",
+          "lgdCode": "134",
+          "nameEn": "Bijnor"
+        },
+        {
+          "id": "UP-149",
+          "lgdCode": "149",
+          "nameEn": "Budaun"
+        },
+        {
+          "id": "UP-142",
+          "lgdCode": "142",
+          "nameEn": "Bulandshahr"
+        },
+        {
+          "id": "UP-196",
+          "lgdCode": "196",
+          "nameEn": "Chandauli"
+        },
+        {
+          "id": "UP-171",
+          "lgdCode": "171",
+          "nameEn": "Chitrakoot"
+        },
+        {
+          "id": "UP-190",
+          "lgdCode": "190",
+          "nameEn": "Deoria"
+        },
+        {
+          "id": "UP-201",
+          "lgdCode": "201",
+          "nameEn": "Etah"
+        },
+        {
+          "id": "UP-161",
+          "lgdCode": "161",
+          "nameEn": "Etawah"
+        },
+        {
+          "id": "UP-159",
+          "lgdCode": "159",
+          "nameEn": "Farrukhabad"
+        },
+        {
+          "id": "UP-172",
+          "lgdCode": "172",
+          "nameEn": "Fatehpur"
+        },
+        {
+          "id": "UP-147",
+          "lgdCode": "147",
+          "nameEn": "Firozabad"
+        },
+        {
+          "id": "UP-141",
+          "lgdCode": "141",
+          "nameEn": "Gautam Buddha Nagar"
+        },
+        {
+          "id": "UP-140",
+          "lgdCode": "140",
+          "nameEn": "Ghaziabad"
+        },
+        {
+          "id": "UP-195",
+          "lgdCode": "195",
+          "nameEn": "Ghazipur"
+        },
+        {
+          "id": "UP-183",
+          "lgdCode": "183",
+          "nameEn": "Gonda"
+        },
+        {
+          "id": "UP-188",
+          "lgdCode": "188",
+          "nameEn": "Gorakhpur"
+        },
+        {
+          "id": "UP-168",
+          "lgdCode": "168",
+          "nameEn": "Hamirpur"
+        },
+        {
+          "id": "UP-665",
+          "lgdCode": "665",
+          "nameEn": "Hapur"
+        },
+        {
+          "id": "UP-155",
+          "lgdCode": "155",
+          "nameEn": "Hardoi"
+        },
+        {
+          "id": "UP-144",
+          "lgdCode": "144",
+          "nameEn": "Hathras"
+        },
+        {
+          "id": "UP-165",
+          "lgdCode": "165",
+          "nameEn": "Jalaun"
+        },
+        {
+          "id": "UP-194",
+          "lgdCode": "194",
+          "nameEn": "Jaunpur"
+        },
+        {
+          "id": "UP-166",
+          "lgdCode": "166",
+          "nameEn": "Jhansi"
+        },
+        {
+          "id": "UP-160",
+          "lgdCode": "160",
+          "nameEn": "Kannauj"
+        },
+        {
+          "id": "UP-163",
+          "lgdCode": "163",
+          "nameEn": "Kanpur Dehat"
+        },
+        {
+          "id": "UP-164",
+          "lgdCode": "164",
+          "nameEn": "Kanpur Nagar"
+        },
+        {
+          "id": "UP-202",
+          "lgdCode": "202",
+          "nameEn": "Kasganj"
+        },
+        {
+          "id": "UP-174",
+          "lgdCode": "174",
+          "nameEn": "Kaushambi"
+        },
+        {
+          "id": "UP-153",
+          "lgdCode": "153",
+          "nameEn": "Kheri"
+        },
+        {
+          "id": "UP-189",
+          "lgdCode": "189",
+          "nameEn": "Kushinagar"
+        },
+        {
+          "id": "UP-167",
+          "lgdCode": "167",
+          "nameEn": "Lalitpur"
+        },
+        {
+          "id": "UP-157",
+          "lgdCode": "157",
+          "nameEn": "Lucknow"
+        },
+        {
+          "id": "UP-169",
+          "lgdCode": "169",
+          "nameEn": "Mahoba"
+        },
+        {
+          "id": "UP-187",
+          "lgdCode": "187",
+          "nameEn": "Mahrajganj"
+        },
+        {
+          "id": "UP-148",
+          "lgdCode": "148",
+          "nameEn": "Mainpuri"
+        },
+        {
+          "id": "UP-145",
+          "lgdCode": "145",
+          "nameEn": "Mathura"
+        },
+        {
+          "id": "UP-192",
+          "lgdCode": "192",
+          "nameEn": "Mau"
+        },
+        {
+          "id": "UP-138",
+          "lgdCode": "138",
+          "nameEn": "Meerut"
+        },
+        {
+          "id": "UP-199",
+          "lgdCode": "199",
+          "nameEn": "Mirzapur"
+        },
+        {
+          "id": "UP-135",
+          "lgdCode": "135",
+          "nameEn": "Moradabad"
+        },
+        {
+          "id": "UP-133",
+          "lgdCode": "133",
+          "nameEn": "Muzaffarnagar"
+        },
+        {
+          "id": "UP-151",
+          "lgdCode": "151",
+          "nameEn": "Pilibhit"
+        },
+        {
+          "id": "UP-173",
+          "lgdCode": "173",
+          "nameEn": "Pratapgarh"
+        },
+        {
+          "id": "UP-175",
+          "lgdCode": "175",
+          "nameEn": "Prayagraj"
+        },
+        {
+          "id": "UP-158",
+          "lgdCode": "158",
+          "nameEn": "Raebareli"
+        },
+        {
+          "id": "UP-136",
+          "lgdCode": "136",
+          "nameEn": "Rampur"
+        },
+        {
+          "id": "UP-132",
+          "lgdCode": "132",
+          "nameEn": "Saharanpur"
+        },
+        {
+          "id": "UP-663",
+          "lgdCode": "663",
+          "nameEn": "Sambhal"
+        },
+        {
+          "id": "UP-186",
+          "lgdCode": "186",
+          "nameEn": "Sant Kabir Nagar"
+        },
+        {
+          "id": "UP-152",
+          "lgdCode": "152",
+          "nameEn": "Shahjahanpur"
+        },
+        {
+          "id": "UP-662",
+          "lgdCode": "662",
+          "nameEn": "Shamli"
+        },
+        {
+          "id": "UP-181",
+          "lgdCode": "181",
+          "nameEn": "Shrawasti"
+        },
+        {
+          "id": "UP-184",
+          "lgdCode": "184",
+          "nameEn": "Siddharthnagar"
+        },
+        {
+          "id": "UP-154",
+          "lgdCode": "154",
+          "nameEn": "Sitapur"
+        },
+        {
+          "id": "UP-200",
+          "lgdCode": "200",
+          "nameEn": "Sonbhadra"
+        },
+        {
+          "id": "UP-179",
+          "lgdCode": "179",
+          "nameEn": "Sultanpur"
+        },
+        {
+          "id": "UP-156",
+          "lgdCode": "156",
+          "nameEn": "Unnao"
+        },
+        {
+          "id": "UP-197",
+          "lgdCode": "197",
+          "nameEn": "Varanasi"
+        }
+      ]
+    },
+    {
+      "id": "UK",
+      "lgdCode": "05",
+      "nameEn": "Uttarakhand",
+      "nameHi": "उत्तराखंड",
+      "districts": [
+        {
+          "id": "UK-064",
+          "lgdCode": "064",
+          "nameEn": "Almora"
+        },
+        {
+          "id": "UK-063",
+          "lgdCode": "063",
+          "nameEn": "Bageshwar"
+        },
+        {
+          "id": "UK-057",
+          "lgdCode": "057",
+          "nameEn": "Chamoli"
+        },
+        {
+          "id": "UK-065",
+          "lgdCode": "065",
+          "nameEn": "Champawat"
+        },
+        {
+          "id": "UK-060",
+          "lgdCode": "060",
+          "nameEn": "Dehradun"
+        },
+        {
+          "id": "UK-068",
+          "lgdCode": "068",
+          "nameEn": "Haridwar"
+        },
+        {
+          "id": "UK-066",
+          "lgdCode": "066",
+          "nameEn": "Nainital"
+        },
+        {
+          "id": "UK-061",
+          "lgdCode": "061",
+          "nameEn": "Pauri Garhwal"
+        },
+        {
+          "id": "UK-062",
+          "lgdCode": "062",
+          "nameEn": "Pithoragarh"
+        },
+        {
+          "id": "UK-058",
+          "lgdCode": "058",
+          "nameEn": "Rudraprayag"
+        },
+        {
+          "id": "UK-059",
+          "lgdCode": "059",
+          "nameEn": "Tehri Garhwal"
+        },
+        {
+          "id": "UK-067",
+          "lgdCode": "067",
+          "nameEn": "Udham Singh Nagar"
+        },
+        {
+          "id": "UK-056",
+          "lgdCode": "056",
+          "nameEn": "Uttarkashi"
+        }
+      ]
+    },
+    {
+      "id": "WB",
+      "lgdCode": "19",
+      "nameEn": "West Bengal",
+      "nameHi": "पश्चिम बंगाल",
+      "districts": [
+        {
+          "id": "WB-675",
+          "lgdCode": "675",
+          "nameEn": "Alipurduar"
+        },
+        {
+          "id": "WB-339",
+          "lgdCode": "339",
+          "nameEn": "Bankura"
+        },
+        {
+          "id": "WB-334",
+          "lgdCode": "334",
+          "nameEn": "Birbhum"
+        },
+        {
+          "id": "WB-331",
+          "lgdCode": "331",
+          "nameEn": "Dakshin Dinajpur"
+        },
+        {
+          "id": "WB-327",
+          "lgdCode": "327",
+          "nameEn": "Darjeeling"
+        },
+        {
+          "id": "WB-341",
+          "lgdCode": "341",
+          "nameEn": "Howrah"
+        },
+        {
+          "id": "WB-338",
+          "lgdCode": "338",
+          "nameEn": "Hugli"
+        },
+        {
+          "id": "WB-328",
+          "lgdCode": "328",
+          "nameEn": "Jalpaiguri"
+        },
+        {
+          "id": "WB-727",
+          "lgdCode": "727",
+          "nameEn": "Jhargram"
+        },
+        {
+          "id": "WB-716",
+          "lgdCode": "716",
+          "nameEn": "Kalimpong"
+        },
+        {
+          "id": "WB-329",
+          "lgdCode": "329",
+          "nameEn": "Koch Bihar"
+        },
+        {
+          "id": "WB-342",
+          "lgdCode": "342",
+          "nameEn": "Kolkata"
+        },
+        {
+          "id": "WB-332",
+          "lgdCode": "332",
+          "nameEn": "Maldah"
+        },
+        {
+          "id": "WB-333",
+          "lgdCode": "333",
+          "nameEn": "Murshidabad"
+        },
+        {
+          "id": "WB-336",
+          "lgdCode": "336",
+          "nameEn": "Nadia"
+        },
+        {
+          "id": "WB-337",
+          "lgdCode": "337",
+          "nameEn": "North 24 Parganas"
+        },
+        {
+          "id": "WB-728",
+          "lgdCode": "728",
+          "nameEn": "Paschim Barddhaman"
+        },
+        {
+          "id": "WB-344",
+          "lgdCode": "344",
+          "nameEn": "Paschim Medinipur"
+        },
+        {
+          "id": "WB-335",
+          "lgdCode": "335",
+          "nameEn": "Purba Barddhaman"
+        },
+        {
+          "id": "WB-345",
+          "lgdCode": "345",
+          "nameEn": "Purba Medinipur"
+        },
+        {
+          "id": "WB-340",
+          "lgdCode": "340",
+          "nameEn": "Puruliya"
+        },
+        {
+          "id": "WB-343",
+          "lgdCode": "343",
+          "nameEn": "South 24 Parganas"
+        },
+        {
+          "id": "WB-330",
+          "lgdCode": "330",
+          "nameEn": "Uttar Dinajpur"
+        }
+      ]
+    }
+  ]
+}
