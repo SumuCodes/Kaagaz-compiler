@@ -179,7 +179,8 @@ void main() {
       expect(refreshed.single.comparisonField, 'name');
       expect(refreshed.single.leftDocument, DocumentType.aadhaar);
       expect(refreshed.single.rightDocument, DocumentType.bankPassbook);
-      expect(refreshed.single.sourceUrl, isEmpty);
+      expect(refreshed.single.sourceUrl, 'https://pmkisan.gov.in/');
+      expect(refreshed.single.verificationStatus, 'illustrative_demo');
       expect(
         refreshed.single.suggestedChannel,
         'Aadhaar Enrolment/Update Centre; '

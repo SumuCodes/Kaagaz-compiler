@@ -189,7 +189,7 @@ class CorrectionPlanner {
           !staleComparisonKeys.contains(comparison.reviewKey) &&
           needsVerificationKeys.contains(comparison.reviewKey),
     );
-    return eligible.map((comparison) {
+    final actions = eligible.expand((comparison) {
       final applicableRules = rulesForCase(
         rules,
         stateId: comparison.stateId,
@@ -199,6 +199,18 @@ class CorrectionPlanner {
         comparison.leftDocument,
         comparison.rightDocument,
       ]);
+      if (applicableRules.isNotEmpty) {
+        return _actionsForRules(
+          comparison,
+          applicableRules,
+          assessment: assessment,
+          notesByComparison: notesByComparison,
+          routes: routeRegistry.forComparison(
+            field: comparison.field,
+            documents: [comparison.leftDocument, comparison.rightDocument],
+          ),
+        );
+      }
       final routes = applicableRules.isEmpty
           ? const <CorrectionRoute>[]
           : routeRegistry.forComparison(
@@ -212,51 +224,163 @@ class CorrectionPlanner {
               comparison.scheme,
             ])
           : comparison.reviewKey;
-      return PlannerAction(
-        id: 'mismatch_${_stableId(actionKey)}',
-        description: 'Review this difference with the beneficiary before changing a record.',
-        descriptionHi: 'रिकॉर्ड में बदलाव से पहले लाभार्थी के साथ इस अंतर की समीक्षा करें।',
-        jurisdiction: comparison.stateId ?? '',
-        scheme: comparison.scheme ?? '',
-        relevantDocument:
-            '${comparison.leftDocument.name}, ${comparison.rightDocument.name}',
-        prerequisites: const [],
-        office: routes.isNotEmpty
-            ? routes.map((route) => route.fixChannel).join('; ')
-            : applicableRules.isEmpty
-            ? 'State- and scheme-specific guidance unavailable; manual verification required'
-            : 'Manual verification required',
-        officeHi: routes.isNotEmpty
-            ? routes.map((route) => route.fixChannelHi).join('; ')
-            : applicableRules.isEmpty
-            ? '\u0907\u0938 \u0930\u093E\u091C\u094D\u092F \u0914\u0930 \u092F\u094B\u091C\u0928\u093E \u0915\u0947 \u0932\u093F\u090F \u0935\u093F\u0936\u093F\u0937\u094D\u091F \u0938\u0941\u0927\u093E\u0930 \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948; \u092E\u0948\u0928\u094d\u092f\u0941\u0905\u0932 \u092A\u0941\u0937\u094d\u091f\u093F \u0906\u0935\u0936\u094d\u092f\u0915 \u0939\u0948'
-            : '\u092e\u0948\u0928\u094d\u092f\u0941\u0905\u0932 \u092a\u0941\u0937\u094d\u091f\u093f \u0906\u0935\u0936\u094d\u092f\u0915',
-        preparation: 'Review both original records and confirm which value, if any, needs correction.',
-        preparationHi: 'दोनों मूल रिकॉर्ड देखें और पुष्टि करें कि किस मान में, यदि कोई हो, सुधार चाहिए।',
-        sourceUrl: '',
-        verificationStatus: 'manual_review',
-        effectiveDate: null,
-        lastVerified: null,
-        priority: 1,
-        comparisonKey: comparison.reviewKey,
-        comparisonField: comparison.field,
-        leftDocument: comparison.leftDocument,
-        rightDocument: comparison.rightDocument,
-        leftValue: comparison.leftValue,
-        rightValue: comparison.rightValue,
-        authorityAssessment: assessment,
-        whyItMatters: 'Different values are recorded for the same field. Verify whether this affects the case before requesting any change.',
-        manualFallback: applicableRules.isEmpty
-            ? 'No state- and scheme-specific correction guidance is available for this case. Pause and verify directly with the record issuers. Missing guidance does not indicate rejection or ineligibility.'
-            : 'If the relevant source or correction route is unclear, pause and verify with the record issuers. This plan does not confirm a government procedure.',
-        reviewNote: notesByComparison[comparison.reviewKey],
-        suggestedChannel: routes.isEmpty
-            ? null
-            : routes.map((route) => route.fixChannel).join('; '),
-        routes: routes,
-        applicableRuleIds: applicableRules.map((rule) => rule.id).toList(),
-      );
+      return [
+        PlannerAction(
+          id: 'mismatch_${_stableId(actionKey)}',
+          description: 'Review this difference with the beneficiary before changing a record.',
+          descriptionHi: 'रिकॉर्ड में बदलाव से पहले लाभार्थी के साथ इस अंतर की समीक्षा करें।',
+          jurisdiction: comparison.stateId ?? '',
+          scheme: comparison.scheme ?? '',
+          relevantDocument:
+              '${comparison.leftDocument.name}, ${comparison.rightDocument.name}',
+          prerequisites: const [],
+          office: routes.isNotEmpty
+              ? routes.map((route) => route.fixChannel).join('; ')
+              : applicableRules.isEmpty
+              ? 'State- and scheme-specific guidance unavailable; manual verification required'
+              : 'Manual verification required',
+          officeHi: routes.isNotEmpty
+              ? routes.map((route) => route.fixChannelHi).join('; ')
+              : applicableRules.isEmpty
+              ? '\u0907\u0938 \u0930\u093E\u091C\u094D\u092F \u0914\u0930 \u092F\u094B\u091C\u0928\u093E \u0915\u0947 \u0932\u093F\u090F \u0935\u093F\u0936\u093F\u0937\u094D\u091F \u0938\u0941\u0927\u093E\u0930 \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948; \u092E\u0948\u0928\u094d\u092f\u0941\u0905\u0932 \u092A\u0941\u0937\u094d\u091f\u093F \u0906\u0935\u0936\u094d\u092f\u0915 \u0939\u0948'
+              : '\u092e\u0948\u0928\u094d\u092f\u0941\u0905\u0932 \u092a\u0941\u0937\u094d\u091f\u093f \u0906\u0935\u0936\u094d\u092f\u0915',
+          preparation: 'Review both original records and confirm which value, if any, needs correction.',
+          preparationHi: 'दोनों मूल रिकॉर्ड देखें और पुष्टि करें कि किस मान में, यदि कोई हो, सुधार चाहिए।',
+          sourceUrl: '',
+          verificationStatus: 'manual_review',
+          effectiveDate: null,
+          lastVerified: null,
+          priority: 1,
+          comparisonKey: comparison.reviewKey,
+          comparisonField: comparison.field,
+          leftDocument: comparison.leftDocument,
+          rightDocument: comparison.rightDocument,
+          leftValue: comparison.leftValue,
+          rightValue: comparison.rightValue,
+          authorityAssessment: assessment,
+          whyItMatters: 'Different values are recorded for the same field. Verify whether this affects the case before requesting any change.',
+          manualFallback: applicableRules.isEmpty
+              ? 'No state- and scheme-specific correction guidance is available for this case. Pause and verify directly with the record issuers. Missing guidance does not indicate rejection or ineligibility.'
+              : 'If the relevant source or correction route is unclear, pause and verify with the record issuers. This plan does not confirm a government procedure.',
+          reviewNote: notesByComparison[comparison.reviewKey],
+          suggestedChannel: routes.isEmpty
+              ? null
+              : routes.map((route) => route.fixChannel).join('; '),
+          routes: routes,
+          applicableRuleIds: applicableRules.map((rule) => rule.id).toList(),
+        ),
+      ];
     }).toList();
+    return orderActions(actions);
+  }
+
+  List<PlannerAction> _actionsForRules(
+    FieldComparison comparison,
+    List<PlannerAction> rules, {
+    required FieldAuthorityAssessment assessment,
+    required Map<String, String> notesByComparison,
+    required List<CorrectionRoute> routes,
+  }) {
+    final actionIds = <String, String>{};
+    for (var index = 0; index < rules.length; index++) {
+      final rule = rules[index];
+      actionIds[rule.id] = index == 0
+          ? 'mismatch_${_stableId(comparison.reviewKey)}'
+          : 'mismatch_${_stableId(jsonEncode([comparison.reviewKey, rule.id]))}';
+    }
+
+    return [
+      for (var index = 0; index < rules.length; index++)
+        _actionFromRule(
+          rules[index],
+          actionIds[rules[index].id]!,
+          comparison,
+          prerequisites: rules[index].prerequisites
+              .map((id) => actionIds[id]!)
+              .toList(growable: false),
+          assessment: index == 0 ? assessment : null,
+          reviewNote: index == 0
+              ? notesByComparison[comparison.reviewKey]
+              : null,
+          comparisonDetails: index == 0,
+          routes: index == 0 ? routes : const [],
+        ),
+    ];
+  }
+
+  PlannerAction _actionFromRule(
+    PlannerAction rule,
+    String actionId,
+    FieldComparison comparison, {
+    required List<String> prerequisites,
+    required FieldAuthorityAssessment? assessment,
+    required String? reviewNote,
+    required bool comparisonDetails,
+    required List<CorrectionRoute> routes,
+  }) {
+    final illustrative = rule.isIllustrative;
+    final officePrefix = illustrative ? 'Illustrative demo only: ' : '';
+    final officePrefixHi = illustrative
+        ? '\u0909\u0926\u093E\u0939\u0930\u0923 \u0921\u0947\u092E\u094B \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u092E\u093E\u0924\u094D\u0930: '
+        : '';
+    final relevantDocuments = rule.relevantDocument.trim().isEmpty
+        ? ''
+        : 'Relevant records to review: ${rule.relevantDocument}. ';
+    final relevantDocumentsHi = rule.relevantDocument.trim().isEmpty
+        ? ''
+        : 'समीक्षा के लिए संबंधित रिकॉर्ड: ${rule.relevantDocument}. ';
+    final illustrativeCaution = illustrative
+        ? 'Illustrative demo guidance only; confirm current steps with the relevant record issuers. '
+        : '';
+    final illustrativeCautionHi = illustrative
+        ? '\u092F\u0939 \u0921\u0947\u092E\u094B \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u0939\u0948; \u092E\u094C\u091C\u0942\u0926\u093E \u0915\u0926\u092E\u094B\u0902 \u0915\u0940 \u092A\u0941\u0937\u094D\u091F\u093F \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u091C\u093E\u0930\u0940 \u0915\u0930\u0928\u0947 \u0935\u093E\u0932\u0947 \u0938\u0947 \u0915\u0930\u0947\u0902. '
+        : '';
+    final sourceReference = illustrative && rule.sourceUrl.trim().isNotEmpty
+        ? 'Rule source reference (not a verified correction destination): ${rule.sourceUrl}. '
+        : '';
+    final sourceReferenceHi = illustrative && rule.sourceUrl.trim().isNotEmpty
+        ? 'नियम स्रोत संदर्भ (सत्यापित सुधार गंतव्य नहीं): ${rule.sourceUrl}. '
+        : '';
+    final preparation =
+        '$illustrativeCaution$relevantDocuments${rule.preparation} '
+        '$sourceReference';
+    final preparationHi =
+        '$illustrativeCautionHi$relevantDocumentsHi${rule.preparationHi} '
+        '$sourceReferenceHi';
+    return PlannerAction(
+      id: actionId,
+      description: rule.description,
+      descriptionHi: rule.descriptionHi,
+      jurisdiction: rule.jurisdiction,
+      scheme: rule.scheme,
+      relevantDocument: rule.relevantDocument,
+      prerequisites: prerequisites,
+      office: '$officePrefix${rule.office}',
+      officeHi: '$officePrefixHi${rule.officeHi}',
+      preparation: preparation.trim(),
+      preparationHi: preparationHi.trim(),
+      sourceUrl: rule.sourceUrl,
+      verificationStatus: rule.verificationStatus,
+      effectiveDate: rule.effectiveDate,
+      lastVerified: rule.lastVerified,
+      priority: rule.priority,
+      comparisonField: comparisonDetails ? comparison.field : null,
+      leftDocument: comparisonDetails ? comparison.leftDocument : null,
+      rightDocument: comparisonDetails ? comparison.rightDocument : null,
+      leftValue: comparisonDetails ? comparison.leftValue : null,
+      rightValue: comparisonDetails ? comparison.rightValue : null,
+      authorityAssessment: assessment,
+      whyItMatters: rule.description,
+      manualFallback: routes.isEmpty
+          ? 'This rule is illustrative and does not confirm a government procedure. Verify with the relevant record issuers.'
+          : 'If the relevant source or correction route is unclear, pause and verify with the record issuers. This plan does not confirm a government procedure.',
+      reviewNote: reviewNote,
+      suggestedChannel: routes.isEmpty
+          ? null
+          : routes.map((route) => route.fixChannel).join('; '),
+      routes: routes,
+      applicableRuleIds: [rule.id],
+    );
   }
 
   List<PlannerAction> rulesForCase(
