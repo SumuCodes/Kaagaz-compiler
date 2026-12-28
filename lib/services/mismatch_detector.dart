@@ -14,6 +14,8 @@ class FieldComparison {
     required this.category,
     required this.explanation,
     required this.similarity,
+    this.stateId,
+    this.scheme,
   });
 
   final String field;
@@ -24,6 +26,8 @@ class FieldComparison {
   final MatchCategory category;
   final String explanation;
   final double similarity;
+  final String? stateId;
+  final String? scheme;
 
   String get reviewKey => jsonEncode([
     field,
@@ -94,6 +98,8 @@ class MismatchDetector {
               rightDocument: right.type,
               leftValue: leftValue,
               rightValue: rightValue,
+              stateId: beneficiaryCase.stateId,
+              scheme: beneficiaryCase.scheme,
             ),
           );
         }
@@ -108,6 +114,8 @@ class MismatchDetector {
     required DocumentType rightDocument,
     required String leftValue,
     required String rightValue,
+    String? stateId,
+    String? scheme,
   }) {
     final left = normalizeName(leftValue);
     final right = normalizeName(rightValue);
@@ -129,6 +137,8 @@ class MismatchDetector {
       category: category,
       explanation: explanation,
       similarity: _similarity(left, right),
+      stateId: stateId,
+      scheme: scheme,
     );
   }
 

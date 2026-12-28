@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/beneficiary_case.dart';
+import '../models/location.dart';
 import 'mismatch_detector.dart';
 import 'field_authority_mapping.dart';
 import 'correction_routes.dart';
@@ -37,6 +38,7 @@ class PlannerAction {
     this.reviewNote,
     this.suggestedChannel,
     this.routes = const [],
+    this.applicableRuleIds = const [],
   });
 
   final String id;
@@ -67,6 +69,7 @@ class PlannerAction {
   final String? reviewNote;
   final String? suggestedChannel;
   final List<CorrectionRoute> routes;
+  final List<String> applicableRuleIds;
 
   bool get isIllustrative => verificationStatus != 'verified';
 
@@ -187,29 +190,47 @@ class CorrectionPlanner {
           needsVerificationKeys.contains(comparison.reviewKey),
     );
     return eligible.map((comparison) {
+      final applicableRules = rulesForCase(
+        rules,
+        stateId: comparison.stateId,
+        scheme: comparison.scheme,
+      );
       final assessment = authorityMapping.assess(comparison.field, [
         comparison.leftDocument,
         comparison.rightDocument,
       ]);
-      final routes = routeRegistry.forComparison(
-        field: comparison.field,
-        documents: [comparison.leftDocument, comparison.rightDocument],
-      );
+      final routes = applicableRules.isEmpty
+          ? const <CorrectionRoute>[]
+          : routeRegistry.forComparison(
+              field: comparison.field,
+              documents: [comparison.leftDocument, comparison.rightDocument],
+            );
+      final actionKey = applicableRules.isEmpty
+          ? jsonEncode([
+              comparison.reviewKey,
+              comparison.stateId,
+              comparison.scheme,
+            ])
+          : comparison.reviewKey;
       return PlannerAction(
-        id: 'mismatch_${_stableId(comparison.reviewKey)}',
+        id: 'mismatch_${_stableId(actionKey)}',
         description: 'Review this difference with the beneficiary before changing a record.',
         descriptionHi: 'रिकॉर्ड में बदलाव से पहले लाभार्थी के साथ इस अंतर की समीक्षा करें।',
-        jurisdiction: 'PM-Kisan',
-        scheme: 'PM-Kisan',
+        jurisdiction: comparison.stateId ?? '',
+        scheme: comparison.scheme ?? '',
         relevantDocument:
             '${comparison.leftDocument.name}, ${comparison.rightDocument.name}',
         prerequisites: const [],
-        office: routes.isEmpty
-            ? 'Manual verification required'
-            : routes.map((route) => route.fixChannel).join('; '),
-        officeHi: routes.isEmpty
-            ? '\u092e\u0948\u0928\u094d\u092f\u0941\u0905\u0932 \u092a\u0941\u0937\u094d\u091f\u093f \u0906\u0935\u0936\u094d\u092f\u0915'
-            : routes.map((route) => route.fixChannelHi).join('; '),
+        office: routes.isNotEmpty
+            ? routes.map((route) => route.fixChannel).join('; ')
+            : applicableRules.isEmpty
+            ? 'State- and scheme-specific guidance unavailable; manual verification required'
+            : 'Manual verification required',
+        officeHi: routes.isNotEmpty
+            ? routes.map((route) => route.fixChannelHi).join('; ')
+            : applicableRules.isEmpty
+            ? '\u0907\u0938 \u0930\u093E\u091C\u094D\u092F \u0914\u0930 \u092F\u094B\u091C\u0928\u093E \u0915\u0947 \u0932\u093F\u090F \u0935\u093F\u0936\u093F\u0937\u094D\u091F \u0938\u0941\u0927\u093E\u0930 \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948; \u092E\u0948\u0928\u094d\u092f\u0941\u0905\u0932 \u092A\u0941\u0937\u094d\u091f\u093F \u0906\u0935\u0936\u094d\u092f\u0915 \u0939\u0948'
+            : '\u092e\u0948\u0928\u094d\u092f\u0941\u0905\u0932 \u092a\u0941\u0937\u094d\u091f\u093f \u0906\u0935\u0936\u094d\u092f\u0915',
         preparation: 'Review both original records and confirm which value, if any, needs correction.',
         preparationHi: 'दोनों मूल रिकॉर्ड देखें और पुष्टि करें कि किस मान में, यदि कोई हो, सुधार चाहिए।',
         sourceUrl: '',
@@ -225,14 +246,58 @@ class CorrectionPlanner {
         rightValue: comparison.rightValue,
         authorityAssessment: assessment,
         whyItMatters: 'Different values are recorded for the same field. Verify whether this affects the case before requesting any change.',
-        manualFallback: 'If the relevant source or correction route is unclear, pause and verify with the record issuers. This plan does not confirm a government procedure.',
+        manualFallback: applicableRules.isEmpty
+            ? 'No state- and scheme-specific correction guidance is available for this case. Pause and verify directly with the record issuers. Missing guidance does not indicate rejection or ineligibility.'
+            : 'If the relevant source or correction route is unclear, pause and verify with the record issuers. This plan does not confirm a government procedure.',
         reviewNote: notesByComparison[comparison.reviewKey],
         suggestedChannel: routes.isEmpty
             ? null
             : routes.map((route) => route.fixChannel).join('; '),
         routes: routes,
+        applicableRuleIds: applicableRules.map((rule) => rule.id).toList(),
       );
     }).toList();
+  }
+
+  List<PlannerAction> rulesForCase(
+    List<PlannerAction> rules, {
+    required String? stateId,
+    required String? scheme,
+  }) {
+    if (stateId == null ||
+        stateId.trim().isEmpty ||
+        scheme == null ||
+        scheme.trim().isEmpty) {
+      return const [];
+    }
+    final applicable = rules.where((rule) {
+      final ruleStateId = rule.jurisdiction == stateId
+          ? rule.jurisdiction
+          : LocationCatalog.stateIdForLegacyName(rule.jurisdiction);
+      return ruleStateId.isNotEmpty &&
+          ruleStateId == stateId &&
+          rule.scheme == scheme;
+    });
+    final applicableById = {for (final rule in applicable) rule.id: rule};
+    final selectedIds = applicableById.keys.toSet();
+    var removedDependency = true;
+    while (removedDependency) {
+      removedDependency = false;
+      for (final id in selectedIds.toList()) {
+        final rule = applicableById[id]!;
+        if (rule.prerequisites.any(
+          (dependency) => !selectedIds.contains(dependency),
+        )) {
+          selectedIds.remove(id);
+          removedDependency = true;
+        }
+      }
+    }
+    return orderActions(
+      applicableById.values
+          .where((rule) => selectedIds.contains(rule.id))
+          .toList(),
+    );
   }
 
   String _stableId(String key) {
