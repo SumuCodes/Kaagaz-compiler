@@ -94,7 +94,11 @@ class PlannerAction {
 }
 
 class CorrectionPlanner {
-  const CorrectionPlanner();
+  const CorrectionPlanner({
+    this.routeRegistry = const CorrectionRouteRegistry(),
+  });
+
+  final CorrectionRouteRegistry routeRegistry;
 
   Future<List<PlannerAction>> loadRules() async {
     final jsonText = await rootBundle.loadString(
@@ -181,7 +185,6 @@ class CorrectionPlanner {
     Set<String> staleComparisonKeys = const {},
   }) {
     const authorityMapping = FieldAuthorityMapping();
-    const routeRegistry = CorrectionRouteRegistry();
     final eligible = comparisons.where(
       (comparison) =>
           comparison.needsAttention &&

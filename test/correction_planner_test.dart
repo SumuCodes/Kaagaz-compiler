@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaagaz_compiler/models/beneficiary_case.dart';
 import 'package:kaagaz_compiler/services/correction_planner.dart';
+import 'package:kaagaz_compiler/services/correction_routes.dart';
 import 'package:kaagaz_compiler/services/mismatch_detector.dart';
 
 PlannerAction _action(
@@ -39,6 +40,73 @@ FieldComparison _nameComparison() => const MismatchDetector().compareValues(
   stateId: 'UP',
   scheme: 'PM-Kisan',
 );
+
+PlannerAction _syntheticRule(
+  String id, {
+  required int priority,
+  required String sourcePath,
+  List<String> prerequisites = const [],
+  String jurisdiction = 'SYNTHETIC-STATE',
+  String scheme = 'SYNTHETIC-SCHEME',
+}) {
+  return PlannerAction(
+    id: id,
+    description: 'SYNTHETIC TEST ONLY: $id',
+    descriptionHi: 'SYNTHETIC TEST ONLY: $id',
+    jurisdiction: jurisdiction,
+    scheme: scheme,
+    relevantDocument: 'Synthetic record for $id',
+    prerequisites: prerequisites,
+    office: 'Synthetic test office for $id',
+    officeHi: 'Synthetic test office for $id',
+    preparation: 'Synthetic test instruction for $id',
+    preparationHi: 'Synthetic test instruction for $id',
+    sourceUrl: 'https://synthetic.invalid/$sourcePath',
+    verificationStatus: 'synthetic_fixture',
+    effectiveDate: 'synthetic-effective-$id',
+    lastVerified: 'synthetic-verified-$id',
+    priority: priority,
+  );
+}
+
+CorrectionRoute _syntheticRoute() => CorrectionRoute(
+  id: 'synthetic_route_fixture',
+  field: 'name',
+  category: 'synthetic_test_only',
+  fixChannel: 'Synthetic test route only',
+  fixChannelHi: 'Synthetic test route only',
+  destinationUrl: 'https://synthetic.invalid/destination',
+  instructions: 'Synthetic test instruction only',
+  instructionsHi: 'Synthetic test instruction only',
+  offlineFallback: 'Synthetic test fallback only',
+  offlineFallbackHi: 'Synthetic test fallback only',
+  sourceUrl: 'https://synthetic.invalid/source',
+  verifiedOn: DateTime(2026, 1, 2),
+  scope: CorrectionRouteScope.central,
+  disclaimer: 'Synthetic fixture; not a real route.',
+  disclaimerHi: 'Synthetic fixture; not a real route.',
+);
+
+FieldComparison _syntheticComparison({
+  String stateId = 'SYNTHETIC-STATE',
+  String scheme = 'SYNTHETIC-SCHEME',
+}) => const MismatchDetector().compareValues(
+  field: 'name',
+  leftDocument: DocumentType.khatauni,
+  rightDocument: DocumentType.aadhaar,
+  leftValue: 'Synthetic Person A',
+  rightValue: 'Synthetic Person B',
+  stateId: stateId,
+  scheme: scheme,
+);
+
+String _expectedMismatchActionId(String reviewKey) {
+  var hash = 0x811c9dc5;
+  for (final byte in reviewKey.codeUnits) {
+    hash = ((hash ^ byte) * 0x01000193) & 0xffffffff;
+  }
+  return 'mismatch_${hash.toRadixString(16).padLeft(8, '0')}';
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -248,6 +316,172 @@ void main() {
       );
     },
   );
+
+  test(
+    'synthetic rules generate ordered actions with isolated route metadata',
+    () {
+      final routeFixture = _syntheticRoute();
+      final syntheticPlanner = CorrectionPlanner(
+        routeRegistry: CorrectionRouteRegistry(routes: [routeFixture]),
+      );
+      final root = _syntheticRule(
+        'synthetic_root',
+        priority: 10,
+        sourcePath: 'root',
+      );
+      final second = _syntheticRule(
+        'synthetic_second',
+        priority: 5,
+        sourcePath: 'second',
+        prerequisites: const ['synthetic_root'],
+      );
+      final third = _syntheticRule(
+        'synthetic_third',
+        priority: 1,
+        sourcePath: 'third',
+        prerequisites: const ['synthetic_root', 'synthetic_second'],
+      );
+      final otherState = _syntheticRule(
+        'synthetic_other_state',
+        priority: 0,
+        sourcePath: 'other-state',
+        jurisdiction: 'SYNTHETIC-OTHER-STATE',
+      );
+      final otherScheme = _syntheticRule(
+        'synthetic_other_scheme',
+        priority: 0,
+        sourcePath: 'other-scheme',
+        scheme: 'SYNTHETIC-OTHER-SCHEME',
+      );
+      final comparison = _syntheticComparison();
+      final ruleSet = [third, otherState, second, otherScheme, root];
+      final actions = syntheticPlanner.forCase(
+        ruleSet,
+        [comparison],
+        needsVerificationKeys: {comparison.reviewKey},
+      );
+
+      expect(actions.map((action) => action.applicableRuleIds.single), [
+        'synthetic_root',
+        'synthetic_second',
+        'synthetic_third',
+      ]);
+      expect(actions.first.prerequisites, isEmpty);
+      expect(actions[1].prerequisites, [actions.first.id]);
+      expect(actions[2].prerequisites, [actions.first.id, actions[1].id]);
+      expect(actions.first.id, _expectedMismatchActionId(comparison.reviewKey));
+      expect(actions.map((action) => action.id).toSet(), hasLength(3));
+      expect(
+        actions.map((action) => action.id),
+        syntheticPlanner
+            .forCase(
+              ruleSet,
+              [comparison],
+              needsVerificationKeys: {comparison.reviewKey},
+            )
+            .map((action) => action.id),
+      );
+      expect(actions.first.sourceUrl, 'https://synthetic.invalid/root');
+      expect(actions.map((action) => action.description), [
+        'SYNTHETIC TEST ONLY: synthetic_root',
+        'SYNTHETIC TEST ONLY: synthetic_second',
+        'SYNTHETIC TEST ONLY: synthetic_third',
+      ]);
+      expect(actions.map((action) => action.relevantDocument), [
+        'Synthetic record for synthetic_root',
+        'Synthetic record for synthetic_second',
+        'Synthetic record for synthetic_third',
+      ]);
+      expect(actions.map((action) => action.office), [
+        'Illustrative demo only: Synthetic test office for synthetic_root',
+        'Illustrative demo only: Synthetic test office for synthetic_second',
+        'Illustrative demo only: Synthetic test office for synthetic_third',
+      ]);
+      expect(
+        actions[0].preparation,
+        contains('Synthetic test instruction for synthetic_root'),
+      );
+      expect(
+        actions[1].preparation,
+        contains('Synthetic test instruction for synthetic_second'),
+      );
+      expect(
+        actions[2].preparation,
+        contains('Synthetic test instruction for synthetic_third'),
+      );
+      expect(actions.map((action) => action.sourceUrl), [
+        'https://synthetic.invalid/root',
+        'https://synthetic.invalid/second',
+        'https://synthetic.invalid/third',
+      ]);
+      expect(actions.map((action) => action.verificationStatus), [
+        'synthetic_fixture',
+        'synthetic_fixture',
+        'synthetic_fixture',
+      ]);
+      expect(actions.map((action) => action.effectiveDate), [
+        'synthetic-effective-synthetic_root',
+        'synthetic-effective-synthetic_second',
+        'synthetic-effective-synthetic_third',
+      ]);
+      expect(actions.map((action) => action.lastVerified), [
+        'synthetic-verified-synthetic_root',
+        'synthetic-verified-synthetic_second',
+        'synthetic-verified-synthetic_third',
+      ]);
+      expect(
+        actions.map((action) => action.jurisdiction),
+        everyElement('SYNTHETIC-STATE'),
+      );
+      expect(
+        actions.map((action) => action.scheme),
+        everyElement('SYNTHETIC-SCHEME'),
+      );
+      expect(actions.map((action) => action.priority), [10, 5, 1]);
+      expect(actions.first.routes, [routeFixture]);
+      expect(actions.first.routes.single.sourceUrl, routeFixture.sourceUrl);
+      expect(
+        actions.first.routes.single.destinationUrl,
+        routeFixture.destinationUrl,
+      );
+      expect(
+        actions.first.routes.single.disclaimer,
+        contains('not a real route'),
+      );
+      expect(
+        syntheticPlanner.routeRegistry.forComparison(
+          field: 'address',
+          documents: const [],
+        ),
+        isEmpty,
+      );
+      expect(actions[1].routes, isEmpty);
+      expect(actions[2].routes, isEmpty);
+      expect(actions.first.sourceUrl, isNot(contains('pmkisan')));
+    },
+  );
+
+  test('synthetic unsupported context keeps only manual review guidance', () {
+    final routeFixture = _syntheticRoute();
+    final syntheticPlanner = CorrectionPlanner(
+      routeRegistry: CorrectionRouteRegistry(routes: [routeFixture]),
+    );
+    final comparison = _syntheticComparison(stateId: 'SYNTHETIC-OTHER-STATE');
+    final action = syntheticPlanner
+        .forCase(
+          [_syntheticRule('synthetic_root', priority: 1, sourcePath: 'root')],
+          [comparison],
+          needsVerificationKeys: {comparison.reviewKey},
+        )
+        .single;
+
+    expect(action.applicableRuleIds, isEmpty);
+    expect(action.routes, isEmpty);
+    expect(action.sourceUrl, isEmpty);
+    expect(action.suggestedChannel, isNull);
+    expect(action.manualFallback, contains('Pause and verify'));
+    expect(action.manualFallback, isNot(contains('SYNTHETIC-SCHEME')));
+  });
 
   test('orders actions only after their dependencies', () {
     final ordered = planner.orderActions([

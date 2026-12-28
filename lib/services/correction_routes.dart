@@ -46,7 +46,11 @@ class CorrectionRoute {
 }
 
 class CorrectionRouteRegistry {
-  const CorrectionRouteRegistry();
+  const CorrectionRouteRegistry({this.routes});
+
+  /// Optional route fixtures for callers that need an isolated registry.
+  /// When omitted, [forComparison] uses the built-in route catalog.
+  final List<CorrectionRoute>? routes;
 
   static final _verifiedOn = DateTime(2026, 12, 27);
   static const _uidaiOnlineSource =
@@ -128,6 +132,17 @@ class CorrectionRouteRegistry {
     required String field,
     required Iterable<DocumentType> documents,
   }) {
+    final configuredRoutes = this.routes;
+    if (configuredRoutes != null) {
+      return configuredRoutes
+          .where(
+            (route) =>
+                (route.field == '*' || route.field == field) &&
+                route.hasVerifiedDestination,
+          )
+          .toList(growable: false);
+    }
+
     final compared = documents.toSet();
     final routes = <CorrectionRoute>[];
     if (compared.contains(DocumentType.aadhaar)) {
