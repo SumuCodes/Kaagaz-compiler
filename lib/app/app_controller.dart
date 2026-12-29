@@ -5,24 +5,42 @@ import '../models/location.dart';
 import '../services/case_backup_service.dart';
 import '../services/case_repository.dart';
 import '../services/correction_planner.dart';
+import '../services/correction_routes.dart';
+import '../services/field_authority_mapping.dart';
 import '../services/image_storage_service.dart';
 import '../services/location_repository.dart';
 import '../services/mismatch_detector.dart';
 import '../services/mismatch_review_service.dart';
 import '../services/sensitive_data.dart';
 
+class _ValidatedAction {
+  const _ValidatedAction({required this.caseSnapshot, required this.action});
+
+  final BeneficiaryCase caseSnapshot;
+  final PlannerAction action;
+}
+
 class AppController extends ChangeNotifier {
   AppController({
     CaseRepository? repository,
     LocationRepository? locationRepository,
     ImageStorageService? imageStorageService,
+    CorrectionPlanner correctionPlanner = const CorrectionPlanner(),
+    Future<List<PlannerAction>> Function()? correctionRulesLoader,
   }) : _repository = repository ?? CaseRepository(),
        _locationRepository = locationRepository ?? const LocationRepository(),
-       _imageStorageService = imageStorageService ?? ImageStorageService();
+       _imageStorageService = imageStorageService ?? ImageStorageService(),
+       _correctionPlanner = correctionPlanner,
+       _correctionRulesLoader =
+           correctionRulesLoader ?? correctionPlanner.loadRules;
 
   final CaseRepository _repository;
   final LocationRepository _locationRepository;
   final ImageStorageService _imageStorageService;
+  final CorrectionPlanner _correctionPlanner;
+  final Future<List<PlannerAction>> Function() _correctionRulesLoader;
+  late final Future<List<PlannerAction>> _correctionRules =
+      _correctionRulesLoader();
   late final CaseBackupService _backupService = CaseBackupService(
     _imageStorageService,
   );
@@ -263,16 +281,38 @@ class AppController extends ChangeNotifier {
     final item = caseById(caseId);
     final reviews = _reviewService.reconcile(item.mismatchReviews, comparisons);
     final historical = <String>{...item.historicalCompletedActionIds};
-    if (item.actionPlanStale) historical.addAll(item.completedActionIds);
+    var completed = Set<String>.from(item.completedActionIds);
+    if (item.actionPlanStale) {
+      historical.addAll(completed);
+      completed = <String>{};
+    } else {
+      final rules = await _correctionRules;
+      final oldPlan = _regenerateActionPlan(
+        item,
+        rules,
+        comparisons,
+        item.mismatchReviews,
+      );
+      final reconciledItem = item.copyWith(mismatchReviews: reviews);
+      final newPlan = _regenerateActionPlan(
+        reconciledItem,
+        rules,
+        comparisons,
+        reviews,
+      );
+      final oldIds = oldPlan.map((action) => action.id).toSet();
+      final newIds = newPlan.map((action) => action.id).toSet();
+      final noLongerApplicable = oldIds.difference(newIds);
+      historical.addAll(completed.intersection(noLongerApplicable));
+      completed.removeAll(noLongerApplicable);
+    }
     await saveCase(
       item.copyWith(
         mismatchReviews: reviews,
         analysisCheckedAt: DateTime.now(),
         analysisStale: false,
         actionPlanStale: false,
-        completedActionIds: item.actionPlanStale
-            ? <String>{}
-            : item.completedActionIds,
+        completedActionIds: completed,
         historicalCompletedActionIds: historical,
       ),
     );
@@ -295,7 +335,71 @@ class AppController extends ChangeNotifier {
       decision: decision,
       note: maskSensitiveNumbers(note.trim()),
     );
-    await saveCase(item.copyWith(mismatchReviews: reviews));
+    final comparisons = const MismatchDetector().compareCase(item);
+    final rules = await _correctionRules;
+    final oldPlan = _regenerateActionPlan(
+      item,
+      rules,
+      comparisons,
+      item.mismatchReviews,
+    );
+    final updatedItem = item.copyWith(mismatchReviews: reviews);
+    final newPlan = _regenerateActionPlan(
+      updatedItem,
+      rules,
+      comparisons,
+      reviews,
+    );
+    final oldIds = oldPlan.map((action) => action.id).toSet();
+    final newIds = newPlan.map((action) => action.id).toSet();
+    final noLongerApplicable = oldIds.difference(newIds);
+    final completed = Set<String>.from(item.completedActionIds)
+      ..removeAll(noLongerApplicable);
+    final historical = <String>{...item.historicalCompletedActionIds}
+      ..addAll(item.completedActionIds.intersection(noLongerApplicable));
+    await saveCase(
+      updatedItem.copyWith(
+        completedActionIds: completed,
+        historicalCompletedActionIds: historical,
+      ),
+    );
+  }
+
+  List<PlannerAction> _regenerateActionPlan(
+    BeneficiaryCase item,
+    List<PlannerAction> rules,
+    List<FieldComparison> comparisons,
+    Map<String, MismatchReview> reviews,
+  ) {
+    final needsVerificationKeys = comparisons
+        .where((comparison) {
+          if (!comparison.needsAttention) return false;
+          final review = reviews[comparison.reviewKey];
+          return review == null ||
+              (!review.isStale &&
+                  (review.decision == MismatchDecision.unresolved ||
+                      review.decision == MismatchDecision.needsVerification));
+        })
+        .map((comparison) => comparison.reviewKey)
+        .toSet();
+    final notesByComparison = {
+      for (final entry in reviews.entries)
+        if (!entry.value.isStale && entry.value.note.isNotEmpty)
+          entry.key: entry.value.note,
+    };
+    final staleComparisonKeys = {
+      for (final entry in reviews.entries)
+        if (entry.value.isStale) entry.key,
+    };
+    final plan = _correctionPlanner.forCase(
+      rules,
+      comparisons,
+      needsVerificationKeys: needsVerificationKeys,
+      notesByComparison: notesByComparison,
+      staleComparisonKeys: staleComparisonKeys,
+    );
+    _correctionPlanner.validateDependencies(plan);
+    return plan;
   }
 
   Future<void> setActionCompleted(
@@ -304,13 +408,21 @@ class AppController extends ChangeNotifier {
     bool completed,
     List<PlannerAction> allActions,
   ) async {
-    final item = caseById(caseId);
-    if (item.analysisStale || item.actionPlanStale) {
+    final initialItem = caseById(caseId);
+    if (initialItem.analysisStale || initialItem.actionPlanStale) {
       throw StateError('actionPlanStale');
     }
+    final validated = await _currentAction(caseId, action, allActions);
+    final item = caseById(caseId);
+    if (!identical(item, validated.caseSnapshot) ||
+        item.analysisStale ||
+        item.actionPlanStale) {
+      throw StateError('actionPlanStale');
+    }
+    final currentAction = validated.action;
     if (completed) {
       final completedIds = item.completedActionIds;
-      final unmet = action.prerequisites.where(
+      final unmet = currentAction.prerequisites.where(
         (id) => !completedIds.contains(id),
       );
       if (unmet.isNotEmpty) {
@@ -319,7 +431,7 @@ class AppController extends ChangeNotifier {
     } else {
       final dependentDone = allActions.any(
         (candidate) =>
-            candidate.prerequisites.contains(action.id) &&
+            candidate.prerequisites.contains(currentAction.id) &&
             item.completedActionIds.contains(candidate.id),
       );
       if (dependentDone) {
@@ -327,9 +439,148 @@ class AppController extends ChangeNotifier {
       }
     }
     final completedIds = Set<String>.from(item.completedActionIds);
-    completed ? completedIds.add(action.id) : completedIds.remove(action.id);
+    completed
+        ? completedIds.add(currentAction.id)
+        : completedIds.remove(currentAction.id);
     await saveCase(item.copyWith(completedActionIds: completedIds));
   }
+
+  Future<_ValidatedAction> _currentAction(
+    String caseId,
+    PlannerAction requested,
+    List<PlannerAction> allActions,
+  ) async {
+    final rules = await _correctionRules;
+    final item = caseById(caseId);
+    if (item.analysisStale || item.actionPlanStale) {
+      throw StateError('actionPlanStale');
+    }
+    final comparisons = const MismatchDetector().compareCase(item);
+    final needsVerificationKeys = comparisons
+        .where((comparison) {
+          if (!comparison.needsAttention) return false;
+          final review = item.mismatchReviews[comparison.reviewKey];
+          return review == null ||
+              (!review.isStale &&
+                  (review.decision == MismatchDecision.unresolved ||
+                      review.decision == MismatchDecision.needsVerification));
+        })
+        .map((comparison) => comparison.reviewKey)
+        .toSet();
+    final notesByComparison = {
+      for (final entry in item.mismatchReviews.entries)
+        if (!entry.value.isStale && entry.value.note.isNotEmpty)
+          entry.key: entry.value.note,
+    };
+    final staleComparisonKeys = {
+      for (final entry in item.mismatchReviews.entries)
+        if (entry.value.isStale) entry.key,
+    };
+
+    late final List<PlannerAction> currentPlan;
+    try {
+      _correctionPlanner.validateDependencies(allActions);
+      currentPlan = _correctionPlanner.forCase(
+        rules,
+        comparisons,
+        needsVerificationKeys: needsVerificationKeys,
+        notesByComparison: notesByComparison,
+        staleComparisonKeys: staleComparisonKeys,
+      );
+      _correctionPlanner.validateDependencies(currentPlan);
+    } on FormatException {
+      throw StateError('actionPlanStale');
+    }
+    if (!_sameActionList(allActions, currentPlan)) {
+      throw StateError('actionPlanStale');
+    }
+    final matches = currentPlan.where((action) => action.id == requested.id);
+    if (matches.length != 1 ||
+        !_sameActionDefinition(requested, matches.single)) {
+      throw StateError('actionPlanStale');
+    }
+    return _ValidatedAction(caseSnapshot: item, action: matches.single);
+  }
+
+  bool _sameActionList(List<PlannerAction> left, List<PlannerAction> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (!_sameActionDefinition(left[index], right[index])) return false;
+    }
+    return true;
+  }
+
+  bool _sameActionDefinition(PlannerAction left, PlannerAction right) {
+    bool sameList<T>(List<T> a, List<T> b) {
+      if (a.length != b.length) return false;
+      for (var index = 0; index < a.length; index++) {
+        if (a[index] != b[index]) return false;
+      }
+      return true;
+    }
+
+    bool sameAssessment(
+      FieldAuthorityAssessment? a,
+      FieldAuthorityAssessment? b,
+    ) {
+      if (a == null || b == null) return a == b;
+      return a.field == b.field &&
+          a.domain == b.domain &&
+          a.supportedInApp == b.supportedInApp &&
+          sameList(a.references, b.references);
+    }
+
+    return left.id == right.id &&
+        left.description == right.description &&
+        left.descriptionHi == right.descriptionHi &&
+        left.jurisdiction == right.jurisdiction &&
+        left.scheme == right.scheme &&
+        left.relevantDocument == right.relevantDocument &&
+        sameList(left.prerequisites, right.prerequisites) &&
+        left.office == right.office &&
+        left.officeHi == right.officeHi &&
+        left.preparation == right.preparation &&
+        left.preparationHi == right.preparationHi &&
+        left.sourceUrl == right.sourceUrl &&
+        left.verificationStatus == right.verificationStatus &&
+        left.effectiveDate == right.effectiveDate &&
+        left.lastVerified == right.lastVerified &&
+        left.priority == right.priority &&
+        left.comparisonKey == right.comparisonKey &&
+        left.comparisonField == right.comparisonField &&
+        left.leftDocument == right.leftDocument &&
+        left.rightDocument == right.rightDocument &&
+        left.leftValue == right.leftValue &&
+        left.rightValue == right.rightValue &&
+        sameAssessment(left.authorityAssessment, right.authorityAssessment) &&
+        left.whyItMatters == right.whyItMatters &&
+        left.manualFallback == right.manualFallback &&
+        left.reviewNote == right.reviewNote &&
+        left.suggestedChannel == right.suggestedChannel &&
+        sameList(left.applicableRuleIds, right.applicableRuleIds) &&
+        left.routes.length == right.routes.length &&
+        List.generate(
+          left.routes.length,
+          (index) => index,
+        ).every((index) => _sameRoute(left.routes[index], right.routes[index]));
+  }
+
+  bool _sameRoute(CorrectionRoute left, CorrectionRoute right) =>
+      left.id == right.id &&
+      left.field == right.field &&
+      left.category == right.category &&
+      left.fixChannel == right.fixChannel &&
+      left.fixChannelHi == right.fixChannelHi &&
+      left.instructions == right.instructions &&
+      left.instructionsHi == right.instructionsHi &&
+      left.offlineFallback == right.offlineFallback &&
+      left.offlineFallbackHi == right.offlineFallbackHi &&
+      left.destinationUrl == right.destinationUrl &&
+      left.sourceUrl == right.sourceUrl &&
+      left.verifiedOn == right.verifiedOn &&
+      left.scope == right.scope &&
+      left.disclaimer == right.disclaimer &&
+      left.disclaimerHi == right.disclaimerHi;
 
   BeneficiaryCase caseById(String id) {
     return cases.firstWhere((item) => item.id == id);
