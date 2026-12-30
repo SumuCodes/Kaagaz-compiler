@@ -5,6 +5,8 @@ import '../../app/app_controller.dart';
 import '../../app/app_theme.dart';
 import '../../app/strings.dart';
 import '../../services/case_backup_service.dart';
+import '../../services/rule_coverage.dart';
+import '../../services/rule_validation.dart';
 import '../../widgets/common.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -26,7 +28,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final bytes = await widget.controller.createCaseBackup();
       final result = await FilePicker.saveFile(
         fileName:
-            'kaagaz_backup_${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.zip',
+            'kaagaz_backup_${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.kcb',
         bytes: bytes,
         mimeType: 'application/zip',
       );
@@ -68,6 +70,82 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showMessage(String key) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(tr(context, key))));
+  }
+
+  Future<void> _showRuleDiagnostics() async {
+    try {
+      final result = await widget.controller.correctionRuleLoadResult;
+      if (!mounted) return;
+      final report = const RuleCoverageService().audit(
+        result.rules,
+        result.diagnostics,
+      );
+      final excluded = result.diagnostics
+          .where(
+            (diagnostic) =>
+                diagnostic.status == RuleDiagnosticStatus.quarantined ||
+                diagnostic.status == RuleDiagnosticStatus.rejected,
+          )
+          .toList(growable: false);
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr(dialogContext, 'ruleDiagnostics')),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${tr(dialogContext, 'ruleAcceptedCount')}: ${result.rules.length}',
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${tr(dialogContext, 'ruleExcludedCount')}: ${excluded.length}',
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${tr(dialogContext, 'ruleUnsupportedCount')}: ${report.unsupportedStateSchemeCombinations.length}',
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${tr(dialogContext, 'ruleMissingProvenanceCount')}: ${report.missingSourceMetadata.length}',
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${tr(dialogContext, 'ruleOutdatedCount')}: ${report.outdatedSources.length}',
+                  ),
+                  if (excluded.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    for (final diagnostic in excluded.take(20))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Text(
+                          '${diagnostic.ruleId ?? 'entry-${diagnostic.index}'} '
+                          '[${diagnostic.category.name}] '
+                          '${diagnostic.field == null ? '' : '(${diagnostic.field}) '}'
+                          '${diagnostic.explanation}',
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr(dialogContext, 'close')),
+            ),
+          ],
+        ),
+      );
+    } on Object {
+      if (mounted) {
+        _showMessage('ruleDiagnosticsFailed');
+      }
+    }
   }
 
   @override
@@ -134,6 +212,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _backupBusy ? null : _restoreBackup,
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.rule_folder_outlined),
+              title: Text(tr(context, 'ruleDiagnostics')),
+              subtitle: Text(tr(context, 'ruleDiagnosticsDescription')),
+              onTap: _showRuleDiagnostics,
             ),
           ),
           const SizedBox(height: 12),

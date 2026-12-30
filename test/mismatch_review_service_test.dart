@@ -7,14 +7,19 @@ import 'package:kaagaz_compiler/services/mismatch_detector.dart';
 import 'package:kaagaz_compiler/services/mismatch_review_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-FieldComparison _comparison(String rightValue) =>
-    const MismatchDetector().compareValues(
-      field: 'name',
-      leftDocument: DocumentType.aadhaar,
-      rightDocument: DocumentType.bankPassbook,
-      leftValue: 'Ramesh Kumar',
-      rightValue: rightValue,
-    );
+FieldComparison _comparison(
+  String rightValue, {
+  String? stateId = 'UP',
+  String? scheme = 'PM-Kisan',
+}) => const MismatchDetector().compareValues(
+  field: 'name',
+  leftDocument: DocumentType.aadhaar,
+  rightDocument: DocumentType.bankPassbook,
+  leftValue: 'Ramesh Kumar',
+  rightValue: rightValue,
+  stateId: stateId,
+  scheme: scheme,
+);
 
 PlannerAction _rule() => const PlannerAction(
   id: 'verify',
@@ -170,27 +175,66 @@ void main() {
       final completedActionIds = {actions.single.id};
       expect(completedActionIds.contains(refreshed.single.id), isTrue);
       expect(refreshed.single.reviewNote, 'Reviewed with beneficiary');
+      expect(refreshed.single.applicableRuleIds, ['verify']);
       expect(refreshed.single.comparisonField, 'name');
       expect(refreshed.single.leftDocument, DocumentType.aadhaar);
       expect(refreshed.single.rightDocument, DocumentType.bankPassbook);
-      expect(refreshed.single.sourceUrl, isEmpty);
+      expect(refreshed.single.sourceUrl, 'https://pmkisan.gov.in/');
+      expect(refreshed.single.verificationStatus, 'illustrative_demo');
       expect(
         refreshed.single.suggestedChannel,
         'Aadhaar Enrolment/Update Centre; '
         'Bank record verification; PM-Kisan status reference; '
         'PM-Kisan portal / Farmers Corner',
       );
-      expect(
-        refreshed.single.routes.map((route) => route.id),
-        [
-          'aadhaar_demographic_centre',
-          'bank_record_manual_verification',
-          'pm_kisan_portal_reference',
-        ],
-      );
+      expect(refreshed.single.routes.map((route) => route.id), [
+        'aadhaar_demographic_centre',
+        'bank_record_manual_verification',
+        'pm_kisan_portal_reference',
+      ]);
       expect(refreshed.single.manualFallback, contains('pause and verify'));
     },
   );
+
+  test('unsupported state keeps mismatch review with manual fallback only', () {
+    final comparison = _comparison('Ramesh K.', stateId: 'BR');
+    final action = planner
+        .forCase(
+          [_rule()],
+          [comparison],
+          needsVerificationKeys: {comparison.reviewKey},
+        )
+        .single;
+
+    expect(action.comparisonKey, comparison.reviewKey);
+    expect(action.applicableRuleIds, isEmpty);
+    expect(action.routes, isEmpty);
+    expect(action.suggestedChannel, isNull);
+    expect(action.office, contains('guidance unavailable'));
+    expect(action.manualFallback?.toLowerCase(), contains('pause and verify'));
+  });
+
+  test('action identity changes when its unsupported case context changes', () {
+    final supportedComparison = _comparison('Ramesh K.');
+    final unsupportedComparison = _comparison('Ramesh K.', stateId: 'BR');
+    final supported = planner
+        .forCase(
+          [_rule()],
+          [supportedComparison],
+          needsVerificationKeys: {supportedComparison.reviewKey},
+        )
+        .single;
+    final unsupported = planner
+        .forCase(
+          [_rule()],
+          [unsupportedComparison],
+          needsVerificationKeys: {unsupportedComparison.reviewKey},
+        )
+        .single;
+
+    expect(supported.id, isNot(unsupported.id));
+    expect(supportedComparison.reviewKey, unsupportedComparison.reviewKey);
+  });
 
   test('planner rejects explicitly stale comparison keys', () {
     final comparison = _comparison('Ramesh K.');

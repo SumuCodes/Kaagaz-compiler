@@ -66,6 +66,56 @@ class LocationCatalog {
 
   final List<StateInfo> states;
 
+  static const Set<String> knownStateIds = {
+    'AN',
+    'AP',
+    'AR',
+    'AS',
+    'BR',
+    'CH',
+    'CT',
+    'DH',
+    'DL',
+    'GA',
+    'GJ',
+    'HR',
+    'HP',
+    'JK',
+    'JH',
+    'KA',
+    'KL',
+    'LA',
+    'LD',
+    'MP',
+    'MH',
+    'MN',
+    'ML',
+    'MZ',
+    'NL',
+    'OR',
+    'PY',
+    'PB',
+    'RJ',
+    'SK',
+    'TN',
+    'TS',
+    'TR',
+    'UP',
+    'UK',
+    'WB',
+  };
+
+  static bool isKnownStateId(String stateId) =>
+      knownStateIds.contains(stateId.trim().toUpperCase());
+
+  static String canonicalStateId(String input) {
+    final trimmed = input.trim();
+    if (trimmed.isEmpty) return '';
+    final direct = trimmed.toUpperCase();
+    if (isKnownStateId(direct)) return direct;
+    return stateIdForLegacyName(trimmed);
+  }
+
   StateInfo? stateById(String? stateId) {
     for (final state in states) {
       if (state.id == stateId) return state;

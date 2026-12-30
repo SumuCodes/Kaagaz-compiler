@@ -1,12 +1,31 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val signingProperties = Properties()
+val signingPropertiesFile = rootProject.file("key.properties")
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.inputStream().use { signingProperties.load(it) }
+}
+
+fun requiredSigningProperty(name: String): String? =
+    signingProperties.getProperty(name)?.takeIf { it.isNotBlank() }
+
+val releaseSigningValues = listOf(
+    requiredSigningProperty("storeFile"),
+    requiredSigningProperty("keyAlias"),
+    requiredSigningProperty("storePassword"),
+    requiredSigningProperty("keyPassword"),
+)
+val releaseSigningConfigured = releaseSigningValues.all { it != null }
+
 android {
-    namespace = "com.example.smart_waste"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.kaagaz.compiler"
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -15,8 +34,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.smart_waste"
+        applicationId = "com.kaagaz.compiler"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -31,11 +49,32 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.create("productionRelease") {
+                    storeFile = rootProject.file(releaseSigningValues[0]!!)
+                    keyAlias = releaseSigningValues[1]
+                    storePassword = releaseSigningValues[2]
+                    keyPassword = releaseSigningValues[3]
+                }
+            }
         }
     }
+}
+
+gradle.taskGraph.whenReady {
+    val releaseTasksRequested = allTasks.any { task ->
+        task.name.contains("Release") &&
+            (task.name.startsWith("assemble") || task.name.startsWith("bundle"))
+    }
+    if (releaseTasksRequested && !releaseSigningConfigured) {
+        throw GradleException(
+            "Release signing is not configured. Create android/key.properties from android/key.properties.example and provide a private release keystore.",
+        )
+    }
+}
+
+dependencies {
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
 }
 
 kotlin {

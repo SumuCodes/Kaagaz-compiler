@@ -78,3 +78,12 @@ secrets/
 # Java crash logs
 hs_err_pid*.log
 *.hprof
+
+# Java heap dump files
+*.hprof*
+
+# Generated Android build files
+android/build/
+
+# Presentation build dependencies
+.pptx_build_deps/

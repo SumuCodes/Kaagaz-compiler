@@ -1,4 +1,5 @@
 import 'location.dart';
+import 'case_journey.dart';
 
 enum DocumentType { aadhaar, bankPassbook, khatauni }
 
@@ -82,6 +83,12 @@ class DocumentRecord {
     this.imageName,
     this.confirmed = false,
     this.status = DocumentStatus.available,
+    this.versionId = 'legacy-1',
+    this.uploadedAt,
+    this.extractionStatus = 'manual',
+    this.extractionNote = '',
+    this.extractedText = '',
+    this.extractionConfidence,
   });
 
   final DocumentType type;
@@ -93,6 +100,12 @@ class DocumentRecord {
   final String? imageName;
   final bool confirmed;
   final DocumentStatus status;
+  final String versionId;
+  final DateTime? uploadedAt;
+  final String extractionStatus;
+  final String extractionNote;
+  final String extractedText;
+  final double? extractionConfidence;
 
   DocumentReviewState get reviewState {
     if (status == DocumentStatus.unavailable) {
@@ -121,6 +134,12 @@ class DocumentRecord {
     bool? confirmed,
     DocumentStatus? status,
     bool removeImage = false,
+    String? versionId,
+    DateTime? uploadedAt,
+    String? extractionStatus,
+    String? extractionNote,
+    String? extractedText,
+    double? extractionConfidence,
   }) {
     return DocumentRecord(
       type: type,
@@ -132,6 +151,12 @@ class DocumentRecord {
       imageName: removeImage ? null : imageName ?? this.imageName,
       confirmed: confirmed ?? this.confirmed,
       status: status ?? this.status,
+      versionId: versionId ?? this.versionId,
+      uploadedAt: uploadedAt ?? this.uploadedAt,
+      extractionStatus: extractionStatus ?? this.extractionStatus,
+      extractionNote: extractionNote ?? this.extractionNote,
+      extractedText: extractedText ?? this.extractedText,
+      extractionConfidence: extractionConfidence ?? this.extractionConfidence,
     );
   }
 
@@ -145,6 +170,12 @@ class DocumentRecord {
     'imageName': imageName,
     'confirmed': confirmed,
     'status': status.name,
+    'versionId': versionId,
+    'uploadedAt': uploadedAt?.toIso8601String(),
+    'extractionStatus': extractionStatus,
+    'extractionNote': extractionNote,
+    'extractedText': extractedText,
+    'extractionConfidence': extractionConfidence,
   };
 
   factory DocumentRecord.fromJson(Map<String, dynamic> json) {
@@ -160,6 +191,14 @@ class DocumentRecord {
       status: json['status'] == null
           ? DocumentStatus.available
           : DocumentStatus.values.byName(json['status'] as String),
+      versionId: json['versionId'] as String? ?? 'legacy-1',
+      uploadedAt: json['uploadedAt'] == null
+          ? null
+          : DateTime.tryParse(json['uploadedAt'] as String),
+      extractionStatus: json['extractionStatus'] as String? ?? 'manual',
+      extractionNote: json['extractionNote'] as String? ?? '',
+      extractedText: json['extractedText'] as String? ?? '',
+      extractionConfidence: (json['extractionConfidence'] as num?)?.toDouble(),
     );
   }
 }
@@ -173,6 +212,12 @@ class BeneficiaryCase {
     this.stateId = 'UP',
     this.districtId = '',
     this.scheme = 'PM-Kisan',
+    this.schemeId,
+    this.schemeRequirementVersion = 'legacy-1',
+    this.conditionalApplicability = const {},
+    this.readinessStateCode,
+    this.readinessReasonCodes = const [],
+    this.readinessCalculatedAt,
     this.preferredLanguage = 'en',
     this.isDemo = false,
     required this.createdAt,
@@ -184,6 +229,7 @@ class BeneficiaryCase {
     this.analysisStale = false,
     this.actionPlanStale = false,
     this.historicalCompletedActionIds = const {},
+    this.journey = const CaseJourney(),
   });
 
   final String id;
@@ -193,6 +239,12 @@ class BeneficiaryCase {
   final String stateId;
   final String districtId;
   final String scheme;
+  final String? schemeId;
+  final String schemeRequirementVersion;
+  final Map<String, bool> conditionalApplicability;
+  final String? readinessStateCode;
+  final List<String> readinessReasonCodes;
+  final DateTime? readinessCalculatedAt;
   final String preferredLanguage;
   final bool isDemo;
   final DateTime createdAt;
@@ -204,10 +256,13 @@ class BeneficiaryCase {
   final bool analysisStale;
   final bool actionPlanStale;
   final Set<String> historicalCompletedActionIds;
+  final CaseJourney journey;
 
-  double get documentProgress =>
-      documents.values.where((document) => document.isReviewed).length /
-      DocumentType.values.length;
+  double get documentProgress {
+    if (documents.isEmpty) return 0;
+    return documents.values.where((document) => document.isReviewed).length /
+        documents.length;
+  }
 
   BeneficiaryCase copyWith({
     String? beneficiaryName,
@@ -216,6 +271,12 @@ class BeneficiaryCase {
     String? state,
     String? stateId,
     String? scheme,
+    String? schemeId,
+    String? schemeRequirementVersion,
+    Map<String, bool>? conditionalApplicability,
+    String? readinessStateCode,
+    List<String>? readinessReasonCodes,
+    DateTime? readinessCalculatedAt,
     String? preferredLanguage,
     Map<DocumentType, DocumentRecord>? documents,
     Set<String>? completedActionIds,
@@ -225,6 +286,7 @@ class BeneficiaryCase {
     bool? analysisStale,
     bool? actionPlanStale,
     Set<String>? historicalCompletedActionIds,
+    CaseJourney? journey,
   }) {
     return BeneficiaryCase(
       id: id,
@@ -234,6 +296,15 @@ class BeneficiaryCase {
       state: state ?? this.state,
       stateId: stateId ?? this.stateId,
       scheme: scheme ?? this.scheme,
+      schemeId: schemeId ?? this.schemeId,
+      schemeRequirementVersion:
+          schemeRequirementVersion ?? this.schemeRequirementVersion,
+      conditionalApplicability:
+          conditionalApplicability ?? this.conditionalApplicability,
+      readinessStateCode: readinessStateCode ?? this.readinessStateCode,
+      readinessReasonCodes: readinessReasonCodes ?? this.readinessReasonCodes,
+      readinessCalculatedAt:
+          readinessCalculatedAt ?? this.readinessCalculatedAt,
       preferredLanguage: preferredLanguage ?? this.preferredLanguage,
       isDemo: isDemo,
       createdAt: createdAt,
@@ -246,6 +317,7 @@ class BeneficiaryCase {
       actionPlanStale: actionPlanStale ?? this.actionPlanStale,
       historicalCompletedActionIds:
           historicalCompletedActionIds ?? this.historicalCompletedActionIds,
+      journey: journey ?? this.journey,
     );
   }
 
@@ -257,6 +329,12 @@ class BeneficiaryCase {
     'state': state,
     'stateId': stateId,
     'scheme': scheme,
+    'schemeId': schemeId,
+    'schemeRequirementVersion': schemeRequirementVersion,
+    'conditionalApplicability': conditionalApplicability,
+    'readinessStateCode': readinessStateCode,
+    'readinessReasonCodes': readinessReasonCodes,
+    'readinessCalculatedAt': readinessCalculatedAt?.toIso8601String(),
     'preferredLanguage': preferredLanguage,
     'isDemo': isDemo,
     'createdAt': createdAt.toIso8601String(),
@@ -272,6 +350,7 @@ class BeneficiaryCase {
     'analysisStale': analysisStale,
     'actionPlanStale': actionPlanStale,
     'historicalCompletedActionIds': historicalCompletedActionIds.toList(),
+    'journey': journey.toJson(),
   };
 
   factory BeneficiaryCase.fromJson(Map<String, dynamic> json) {
@@ -289,6 +368,19 @@ class BeneficiaryCase {
           LocationCatalog.stateIdForLegacyName(stateName),
       districtId: json['districtId'] as String? ?? '',
       scheme: json['scheme'] as String? ?? 'PM-Kisan',
+      schemeId: json['schemeId'] as String?,
+      schemeRequirementVersion:
+          json['schemeRequirementVersion'] as String? ?? 'legacy-1',
+      conditionalApplicability: Map<String, bool>.from(
+        (json['conditionalApplicability'] as Map?) ?? const {},
+      ),
+      readinessStateCode: json['readinessStateCode'] as String?,
+      readinessReasonCodes: List<String>.from(
+        json['readinessReasonCodes'] as List<dynamic>? ?? const [],
+      ),
+      readinessCalculatedAt: json['readinessCalculatedAt'] == null
+          ? null
+          : DateTime.tryParse(json['readinessCalculatedAt'] as String),
       preferredLanguage: json['preferredLanguage'] as String? ?? 'en',
       isDemo: json['isDemo'] as bool? ?? false,
       createdAt: DateTime.parse(json['createdAt'] as String),
@@ -317,6 +409,11 @@ class BeneficiaryCase {
       actionPlanStale: json['actionPlanStale'] as bool? ?? false,
       historicalCompletedActionIds: Set<String>.from(
         json['historicalCompletedActionIds'] as List<dynamic>? ?? const [],
+      ),
+      journey: CaseJourney.fromJson(
+        json['journey'] is Map
+            ? Map<String, dynamic>.from(json['journey'] as Map)
+            : null,
       ),
     );
   }

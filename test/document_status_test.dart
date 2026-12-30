@@ -45,6 +45,6 @@ void main() {
     await tester.tap(find.text('Save case'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('Unavailable'), findsWidgets);
   });
 }

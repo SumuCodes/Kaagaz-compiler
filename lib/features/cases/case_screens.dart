@@ -2,17 +2,25 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../../app/app_controller.dart';
 import '../../app/app_theme.dart';
 import '../../app/strings.dart';
 import '../../models/beneficiary_case.dart';
+import '../../models/government_scheme.dart';
 import '../../services/mismatch_detector.dart';
+import '../../services/application_readiness_engine.dart';
+import '../../services/document_checklist_service.dart';
+import '../../services/image_storage_service.dart';
 import '../../services/sensitive_data.dart';
 import '../../widgets/common.dart';
 import '../comparison/mismatch_review_screen.dart';
 import '../correction_planner/action_plan_screen.dart';
+import 'case_journey_screen.dart';
+import '../schemes/government_directory_screen.dart';
 import 'location_fields.dart';
+import 'pdf_attachment_viewer.dart';
 
 class CaseFormScreen extends StatefulWidget {
   const CaseFormScreen({super.key, required this.controller, this.caseId});
@@ -28,6 +36,8 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _scheme;
+  String? _selectedSchemeId;
+  String? _selectedSchemeName;
   late String _preferredLanguage;
   String? _stateId;
   String? _districtId;
@@ -62,6 +72,10 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
         selectedState?.districtById(existing?.districtId)?.id ??
         selectedState?.districtByName(existing?.district ?? '')?.id;
     _scheme = TextEditingController(text: existing?.scheme ?? 'PM-Kisan');
+    _selectedSchemeId =
+        existing?.schemeId ??
+        (existing?.scheme.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-'));
+    _selectedSchemeName = existing?.scheme;
     _preferredLanguage =
         existing?.preferredLanguage ?? widget.controller.language;
     _initialScheme = existing?.scheme ?? 'PM-Kisan';
@@ -98,6 +112,8 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
             state: selectedState.nameEn,
             stateId: selectedState.id,
             districtId: selectedDistrict.id,
+            scheme: _scheme.text.trim(),
+            schemeId: _resolvedSchemeId(),
             preferredLanguage: _preferredLanguage,
             createdAt: DateTime.now(),
           )
@@ -107,6 +123,8 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
             state: selectedState.nameEn,
             stateId: selectedState.id,
             districtId: selectedDistrict.id,
+            scheme: _scheme.text.trim(),
+            schemeId: _resolvedSchemeId(),
             preferredLanguage: _preferredLanguage,
           );
     setState(() => _saving = true);
@@ -124,6 +142,38 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _chooseScheme() async {
+    final selected = await Navigator.of(context).push<GovernmentScheme>(
+      MaterialPageRoute<GovernmentScheme>(
+        builder: (_) => GovernmentDirectoryScreen(
+          controller: widget.controller,
+          initialStateId: _stateId,
+          onOpenCases: () => Navigator.of(context).pop(),
+          onSelectScheme: (scheme) => Navigator.of(context).pop(scheme),
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    setState(() {
+      _scheme.text = selected.name(_preferredLanguage);
+      _selectedSchemeId = selected.id;
+      _selectedSchemeName = _scheme.text;
+      if (selected.stateId != null && selected.stateId != _stateId) {
+        _stateId = selected.stateId;
+        _districtId = null;
+        _showLocationErrors = false;
+      }
+    });
+  }
+
+  String _resolvedSchemeId() {
+    final name = _scheme.text.trim();
+    if (_selectedSchemeId != null && name == _selectedSchemeName) {
+      return _selectedSchemeId!;
+    }
+    return name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
   }
 
   bool get _dirty =>
@@ -181,60 +231,110 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
                 title: tr(context, 'beneficiary'),
                 subtitle: tr(context, 'caseSavedLocally'),
               ),
-              const SizedBox(height: 22),
-              _textField(
-                controller: _name,
-                label: tr(context, 'beneficiary'),
-                icon: Icons.person_outline,
-                onChanged: (value) {
-                  final masked = maskSensitiveNumbers(value);
-                  if (masked != value) {
-                    _name.value = TextEditingValue(
-                      text: masked,
-                      selection: TextSelection.collapsed(offset: masked.length),
-                    );
-                  }
-                  setState(() {});
-                },
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? tr(context, 'required')
-                    : null,
+              const SizedBox(height: 18),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SectionTitle(tr(context, 'beneficiary')),
+                      const SizedBox(height: 12),
+                      _textField(
+                        controller: _name,
+                        label: tr(context, 'beneficiary'),
+                        icon: Icons.person_outline,
+                        onChanged: (value) {
+                          final masked = maskSensitiveNumbers(value);
+                          if (masked != value) {
+                            _name.value = TextEditingValue(
+                              text: masked,
+                              selection: TextSelection.collapsed(
+                                offset: masked.length,
+                              ),
+                            );
+                          }
+                          setState(() {});
+                        },
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? tr(context, 'required')
+                            : null,
+                      ),
+                      const SizedBox(height: 14),
+                      LocationFields(
+                        states:
+                            widget.controller.locationCatalog?.states ??
+                            const [],
+                        stateId: _stateId,
+                        districtId: _districtId,
+                        showErrors: _showLocationErrors,
+                        onChanged: (selection) => setState(() {
+                          _stateId = selection.stateId;
+                          _districtId = selection.districtId;
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 14),
-              LocationFields(
-                states: widget.controller.locationCatalog?.states ?? const [],
-                stateId: _stateId,
-                districtId: _districtId,
-                showErrors: _showLocationErrors,
-                onChanged: (selection) => setState(() {
-                  _stateId = selection.stateId;
-                  _districtId = selection.districtId;
-                }),
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SectionTitle(tr(context, 'scheme')),
+                      const SizedBox(height: 12),
+                      _textField(
+                        controller: _scheme,
+                        label: tr(context, 'scheme'),
+                        icon: Icons.account_balance_outlined,
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? tr(context, 'required')
+                            : null,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        tr(context, 'schemeCatalogNotAvailable'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _chooseScheme,
+                        icon: const Icon(Icons.explore_outlined),
+                        label: Text(tr(context, 'selectSchemeFromDirectory')),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 14),
-              _textField(
-                controller: _scheme,
-                label: tr(context, 'scheme'),
-                icon: Icons.account_balance_outlined,
-                readOnly: true,
-                validator: (_) => null,
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SectionTitle(tr(context, 'language')),
+                      const SizedBox(height: 10),
+                      SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(value: 'en', label: Text('English')),
+                          ButtonSegment(value: 'hi', label: Text('हिन्दी')),
+                        ],
+                        selected: {_preferredLanguage},
+                        onSelectionChanged: (selection) => setState(
+                          () => _preferredLanguage = selection.first,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 14),
-              Text(
-                tr(context, 'language'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'en', label: Text('English')),
-                  ButtonSegment(value: 'hi', label: Text('हिन्दी')),
-                ],
-                selected: {_preferredLanguage},
-                onSelectionChanged: (selection) =>
-                    setState(() => _preferredLanguage = selection.first),
-              ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 18),
               PrimaryActionButton(
                 label: tr(context, 'save'),
                 icon: Icons.save_outlined,
@@ -278,6 +378,21 @@ class CaseDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = controller.caseById(caseId);
+    final checklist = const DocumentChecklistService().forCase(item);
+    final comparisons = const MismatchDetector().compareCase(
+      item,
+      includedTypes: checklist.map((entry) => entry.type).toSet(),
+    );
+    final readiness = const ApplicationReadinessEngine().assess(
+      item,
+      comparisons,
+    );
+    final hasIncompleteDocuments = checklist.any(
+      (entry) => item.documents[entry.type]?.isReviewed != true,
+    );
+    final hasMismatches = comparisons.any(
+      (comparison) => comparison.needsAttention,
+    );
     final stateName = controller.localizedStateName(
       item.stateId,
       controller.language,
@@ -375,6 +490,14 @@ class CaseDetailScreen extends StatelessWidget {
                 ),
               ),
             ),
+          _guidedNextAction(
+            context,
+            item,
+            readiness,
+            hasIncompleteDocuments: hasIncompleteDocuments,
+            hasMismatches: hasMismatches,
+          ),
+          const SizedBox(height: 12),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -386,7 +509,7 @@ class CaseDetailScreen extends StatelessWidget {
                   LinearProgressIndicator(value: item.documentProgress),
                   const SizedBox(height: 8),
                   Text(
-                    '${item.documents.values.where((doc) => doc.isReviewed).length} / 3 ${tr(context, 'documents')}',
+                    '${checklist.where((entry) => item.documents[entry.type]?.isReviewed == true).length} / ${checklist.length} ${tr(context, 'documents')}',
                   ),
                 ],
               ),
@@ -427,10 +550,22 @@ class CaseDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.route_outlined),
             label: Text(tr(context, 'viewPlan')),
           ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    CaseJourneyScreen(controller: controller, caseId: caseId),
+              ),
+            ),
+            icon: const Icon(Icons.alt_route),
+            label: Text(tr(context, 'guidedAssistance')),
+          ),
           const SizedBox(height: 18),
           SectionTitle(tr(context, 'documents')),
           const SizedBox(height: 8),
-          ...DocumentType.values.map((type) {
+          ...checklist.map((entry) {
+            final type = entry.type;
             final doc = item.documents[type];
             final value = doc == null
                 ? tr(context, 'notAdded')
@@ -473,6 +608,86 @@ class CaseDetailScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _guidedNextAction(
+    BuildContext context,
+    BeneficiaryCase item,
+    ApplicationReadinessReport readiness, {
+    required bool hasIncompleteDocuments,
+    required bool hasMismatches,
+  }) {
+    final String label;
+    final IconData icon;
+    final VoidCallback action;
+    final String explanation;
+    if (hasIncompleteDocuments) {
+      label = tr(context, 'addDocuments');
+      icon = Icons.upload_file_outlined;
+      explanation = tr(context, 'nextActionUploadDocuments');
+      action = () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              DocumentManagementScreen(controller: controller, caseId: caseId),
+        ),
+      );
+    } else if (hasMismatches) {
+      label = tr(context, 'reviewMismatches');
+      icon = Icons.compare_arrows;
+      explanation = tr(context, 'nextActionReviewMismatches');
+      action = () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              AnalysisScreen(controller: controller, caseId: caseId),
+        ),
+      );
+    } else if (readiness.canClaimApplicationReadiness) {
+      label = tr(context, 'guidedAssistance');
+      icon = Icons.verified_outlined;
+      explanation = tr(context, 'readinessReady');
+      action = () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              CaseJourneyScreen(controller: controller, caseId: caseId),
+        ),
+      );
+    } else {
+      label = tr(context, 'analyze');
+      icon = Icons.fact_check_outlined;
+      explanation = tr(context, 'nextActionFinalVerification');
+      action = () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              CaseJourneyScreen(controller: controller, caseId: caseId),
+        ),
+      );
+    }
+    return Card(
+      color: AppTheme.subtle,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(context, 'nextAction'),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const SizedBox(height: 6),
+            Text(explanation),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: action,
+                icon: Icon(icon),
+                label: Text(label),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class DocumentManagementScreen extends StatelessWidget {
@@ -488,6 +703,7 @@ class DocumentManagementScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = controller.caseById(caseId);
+    final checklist = const DocumentChecklistService().forCase(item);
     return Scaffold(
       appBar: AppBar(title: Text(tr(context, 'documents'))),
       body: ListView(
@@ -507,7 +723,8 @@ class DocumentManagementScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 18),
-          ...DocumentType.values.map((type) {
+          ...checklist.map((entry) {
+            final type = entry.type;
             final record = item.documents[type];
             final status = record?.status ?? DocumentStatus.available;
             final hasName = record?.reviewState == DocumentReviewState.reviewed;
@@ -616,10 +833,16 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
   late final TextEditingController _name;
   late final TextEditingController _fatherName;
   late final TextEditingController _address;
+  late final TextEditingController _correctionAuthority;
+  late final TextEditingController _correctionAcknowledgement;
+  late final TextEditingController _correctionNotes;
   late DocumentRecord _record;
+  DateTime? _correctionDate;
+  bool _recordAsCorrection = false;
   bool _confirmed = false;
   bool _saving = false;
   bool _allowPop = false;
+  String? _readableAttachmentPath;
   late final DocumentRecord _initialRecord;
   late final String _initialName;
   late final String _initialFatherName;
@@ -639,10 +862,24 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
     _address = TextEditingController(
       text: maskSensitiveNumbers(_record.address),
     );
+    _correctionAuthority = TextEditingController();
+    _correctionAcknowledgement = TextEditingController();
+    _correctionNotes = TextEditingController();
     _confirmed = _record.confirmed;
     _initialName = _name.text;
     _initialFatherName = _fatherName.text;
     _initialAddress = _address.text;
+    _resolveReadableAttachment(_record.imagePath);
+  }
+
+  Future<void> _resolveReadableAttachment(String? path) async {
+    if (path == null) return;
+    try {
+      final resolved = await ImageStorageService().readablePath(path);
+      if (mounted) setState(() => _readableAttachmentPath = resolved);
+    } on Object {
+      if (mounted) setState(() => _readableAttachmentPath = null);
+    }
   }
 
   @override
@@ -650,6 +887,9 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
     _name.dispose();
     _fatherName.dispose();
     _address.dispose();
+    _correctionAuthority.dispose();
+    _correctionAcknowledgement.dispose();
+    _correctionNotes.dispose();
     super.dispose();
   }
 
@@ -674,12 +914,70 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
           imageName: file.name,
         );
       });
+      await _resolveReadableAttachment(managedPath);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(tr(context, 'selectImageError'))));
     }
+  }
+
+  Future<void> _chooseAttachmentFile() async {
+    try {
+      final selected = await FilePicker.pickFile(type: FileType.any);
+      if (selected == null || !mounted) return;
+      final length = await selected.length();
+      if (!mounted) return;
+      if (length != null && length > 64 * 1024 * 1024) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr(context, 'attachmentTooLarge'))),
+        );
+        return;
+      }
+      final path = selected.path;
+      if (path == null || path.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr(context, 'attachmentUnavailable'))),
+        );
+        return;
+      }
+      final managedPath = await widget.controller.storeDocumentImage(
+        widget.caseId,
+        widget.type,
+        path,
+        originalName: selected.name,
+      );
+      if (!mounted) return;
+      setState(() {
+        _record = _record.copyWith(
+          imagePath: managedPath,
+          imageName: selected.name,
+        );
+      });
+      await _resolveReadableAttachment(managedPath);
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr(context, 'attachmentFailed'))));
+    }
+  }
+
+  Future<void> _previewPdf(String path, String name) async {
+    if (!await File(path).exists()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr(context, 'attachmentUnavailable'))),
+      );
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PdfAttachmentViewer(path: path, title: name),
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -690,17 +988,26 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
     }
     setState(() => _saving = true);
     try {
-      await widget.controller.saveDocument(
-        widget.caseId,
-        _record.copyWith(
-          name: _name.text.trim(),
-          originalName: _record.originalName ?? _name.text.trim(),
-          fatherName: _fatherName.text.trim(),
-          address: _address.text.trim(),
-          confirmed: _confirmed,
-          status: _record.status,
-        ),
+      final updated = _record.copyWith(
+        name: _name.text.trim(),
+        originalName: _record.originalName ?? _name.text.trim(),
+        fatherName: _fatherName.text.trim(),
+        address: _address.text.trim(),
+        confirmed: _confirmed,
+        status: _record.status,
       );
+      if (_recordAsCorrection) {
+        await widget.controller.saveCorrectedDocument(
+          widget.caseId,
+          updated,
+          correctionDate: _correctionDate ?? DateTime.now(),
+          authority: _correctionAuthority.text,
+          acknowledgement: _correctionAcknowledgement.text,
+          notes: _correctionNotes.text,
+        );
+      } else {
+        await widget.controller.saveDocument(widget.caseId, updated);
+      }
       if (mounted) {
         setState(() => _allowPop = true);
         Navigator.of(context).pop();
@@ -722,7 +1029,11 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
       _record.status != _initialRecord.status ||
       _record.imagePath != _initialRecord.imagePath ||
       _record.imageName != _initialRecord.imageName ||
-      _confirmed != _initialRecord.confirmed;
+      _confirmed != _initialRecord.confirmed ||
+      _recordAsCorrection ||
+      _correctionAuthority.text.isNotEmpty ||
+      _correctionAcknowledgement.text.isNotEmpty ||
+      _correctionNotes.text.isNotEmpty;
 
   Future<void> _confirmDiscard() async {
     if (!_dirty || _saving || !mounted) return;
@@ -753,6 +1064,7 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
     final document = _documentLabel(context, widget.type);
     final imagePath = _record.imagePath;
     final imageExists = imagePath != null && File(imagePath).existsSync();
+    final imagePreviewable = imageExists && _isImageAttachment(imagePath);
     return PopScope<void>(
       canPop: !_dirty || _allowPop,
       onPopInvokedWithResult: (didPop, result) {
@@ -857,11 +1169,11 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (imageExists)
+                if (imagePreviewable)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(14),
                     child: Image.file(
-                      File(imagePath),
+                      File(_readableAttachmentPath ?? imagePath),
                       height: 190,
                       fit: BoxFit.cover,
                     ),
@@ -874,11 +1186,49 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
                       color: const Color(0xFFEAF1F5),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Text(
-                      tr(context, 'imageOptional'),
-                      style: Theme.of(context).textTheme.bodySmall,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          imageExists
+                              ? Icons.insert_drive_file_outlined
+                              : imagePath != null
+                              ? Icons.error_outline
+                              : Icons.image_outlined,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          imageExists
+                              ? _record.imageName ?? tr(context, 'fileAttached')
+                              : imagePath != null
+                              ? tr(context, 'attachmentUnavailable')
+                              : tr(context, 'imageOptional'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
+                if (imageExists &&
+                    imagePath.toLowerCase().endsWith('.pdf')) ...[
+                  const SizedBox(height: 4),
+                  TextButton.icon(
+                    onPressed: () => _previewPdf(
+                      imagePath,
+                      maskSensitiveNumbers(
+                        _record.imageName ?? tr(context, 'fileAttached'),
+                      ),
+                    ),
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(tr(context, 'previewAttachment')),
+                  ),
+                ],
+                if (_record.extractionNote.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _record.extractionNote,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => showModalBottomSheet<void>(
@@ -909,6 +1259,12 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
                   icon: const Icon(Icons.add_a_photo_outlined),
                   label: Text(tr(context, 'attachImage')),
                 ),
+                const SizedBox(height: 6),
+                OutlinedButton.icon(
+                  onPressed: _chooseAttachmentFile,
+                  icon: const Icon(Icons.attach_file),
+                  label: Text(tr(context, 'chooseDocumentFile')),
+                ),
                 if (imagePath != null)
                   TextButton.icon(
                     onPressed: () => setState(
@@ -926,6 +1282,72 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
                   onChanged: (value) =>
                       setState(() => _confirmed = value ?? false),
                 ),
+                if (_initialRecord.status == DocumentStatus.available &&
+                    (_initialRecord.name.isNotEmpty ||
+                        _initialRecord.imagePath != null)) ...[
+                  const Divider(height: 28),
+                  CheckboxListTile(
+                    value: _recordAsCorrection,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(tr(context, 'recordCorrectionVersion')),
+                    subtitle: Text(tr(context, 'previousVersionPreserved')),
+                    onChanged: (value) =>
+                        setState(() => _recordAsCorrection = value ?? false),
+                  ),
+                  if (_recordAsCorrection) ...[
+                    TextFormField(
+                      controller: _correctionAuthority,
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? tr(context, 'required')
+                          : null,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'correctionAuthority'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final selected = await showDatePicker(
+                          context: context,
+                          initialDate: _correctionDate ?? DateTime.now(),
+                          firstDate: DateTime(1950),
+                          lastDate: DateTime.now(),
+                        );
+                        if (selected != null && mounted) {
+                          setState(() => _correctionDate = selected);
+                        }
+                      },
+                      icon: const Icon(Icons.calendar_today_outlined),
+                      label: Text(
+                        '${tr(context, 'correctionDate')}: '
+                        '${(_correctionDate ?? DateTime.now()).toLocal().toString().split(' ').first}',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _correctionAcknowledgement,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'acknowledgementReference'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _correctionNotes,
+                      minLines: 2,
+                      maxLines: 4,
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'correctionNotes'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      tr(context, 'correctionAwaitingVerification'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ],
                 const SizedBox(height: 12),
                 PrimaryActionButton(
                   label: tr(context, 'save'),
@@ -1170,3 +1592,9 @@ String _documentStatusLabel(BuildContext context, DocumentStatus status) =>
       DocumentStatus.unavailable => 'documentUnavailable',
       DocumentStatus.notApplicable => 'documentNotApplicable',
     });
+
+bool _isImageAttachment(String? path) {
+  if (path == null) return false;
+  final extension = path.split('.').last.toLowerCase();
+  return const {'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'}.contains(extension);
+}

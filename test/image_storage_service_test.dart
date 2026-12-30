@@ -51,8 +51,8 @@ void main() {
       expect(first, isNot(source.path));
       expect(second, isNot(first));
       expect(await service.isManagedImage(first), isTrue);
-      expect(await File(first).readAsBytes(), [1, 2, 3, 4]);
-      expect(await File(second).readAsBytes(), [1, 2, 3, 4]);
+      expect(await service.readAttachmentBytes(first), [1, 2, 3, 4]);
+      expect(await service.readAttachmentBytes(second), [1, 2, 3, 4]);
     },
   );
 
@@ -148,7 +148,10 @@ void main() {
           .documents[DocumentType.aadhaar]!
           .imagePath;
       expect(migratedPath, isNot(source.path));
-      expect(await File(migratedPath!).readAsBytes(), [5, 6, 7]);
+      expect(
+        await storage().readAttachmentBytes(migratedPath!),
+        [5, 6, 7],
+      );
       expect(await source.exists(), isTrue);
       final reloaded = await repository.loadCases();
       expect(

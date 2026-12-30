@@ -68,7 +68,7 @@ class DemoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFE6F4F1),
+        color: AppTheme.subtle,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(

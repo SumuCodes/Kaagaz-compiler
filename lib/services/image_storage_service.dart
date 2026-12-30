@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:path_provider/path_provider.dart';
 
 import '../models/beneficiary_case.dart';
+import 'secure_payload_codec.dart';
 
 typedef AppDocumentsDirectoryProvider = Future<Directory> Function();
 
@@ -12,12 +14,17 @@ typedef AppDocumentsDirectoryProvider = Future<Directory> Function();
 /// reference a file through another document record, so cleanup needs a
 /// repository-wide reference check before it can be considered safe.
 class ImageStorageService {
+  static const _maxCaseAttachmentBytes = 64 * 1024 * 1024;
+
   ImageStorageService({
     AppDocumentsDirectoryProvider? documentsDirectoryProvider,
+    SecurePayloadCodec? codec,
   }) : _documentsDirectoryProvider =
-           documentsDirectoryProvider ?? getApplicationDocumentsDirectory;
+           documentsDirectoryProvider ?? getApplicationDocumentsDirectory,
+       _codec = codec ?? SecurePayloadCodec();
 
   final AppDocumentsDirectoryProvider _documentsDirectoryProvider;
+  final SecurePayloadCodec _codec;
 
   Future<String> storeImage(
     String sourcePath, {
@@ -53,7 +60,13 @@ class ImageStorageService {
 
       final output = destination.openWrite();
       try {
-        await source.openRead().pipe(output);
+        await output.addStream(source.openRead());
+        await output.close();
+        final plaintext = await destination.readAsBytes();
+        await destination.writeAsBytes(
+          await _codec.encryptBytes(plaintext),
+          flush: true,
+        );
         return destination.path;
       } on Object {
         try {
@@ -78,10 +91,62 @@ class ImageStorageService {
     required String caseId,
     required DocumentType type,
     String? originalName,
+  }) => _storeBytes(
+    bytes,
+    caseId: caseId,
+    category: type.name,
+    originalName: originalName,
+  );
+
+  Future<String> storeCaseAttachment(
+    String sourcePath, {
+    required String caseId,
+    required String category,
+    String? originalName,
+  }) async {
+    final source = File(sourcePath);
+    if (!await source.exists()) {
+      throw FileSystemException(
+        'Selected attachment does not exist.',
+        sourcePath,
+      );
+    }
+    final size = await source.length();
+    if (size > _maxCaseAttachmentBytes) {
+      throw FileSystemException(
+        'Selected attachment is too large.',
+        sourcePath,
+      );
+    }
+    return storeCaseAttachmentBytes(
+      await source.readAsBytes(),
+      caseId: caseId,
+      category: category,
+      originalName: originalName ?? sourcePath,
+    );
+  }
+
+  Future<String> storeCaseAttachmentBytes(
+    List<int> bytes, {
+    required String caseId,
+    required String category,
+    String? originalName,
+  }) => _storeBytes(
+    bytes,
+    caseId: caseId,
+    category: category,
+    originalName: originalName,
+  );
+
+  Future<String> _storeBytes(
+    List<int> bytes, {
+    required String caseId,
+    required String category,
+    String? originalName,
   }) async {
     final root = await _storageDirectory();
     final extension = _extension(originalName ?? 'attachment.img');
-    final stem = '${_safePart(caseId)}_${type.name}';
+    final stem = '${_safePart(caseId)}_${_safePart(category)}';
     var suffix = DateTime.now().microsecondsSinceEpoch;
     while (true) {
       final destination = File(
@@ -98,7 +163,10 @@ class ImageStorageService {
       }
 
       try {
-        await destination.writeAsBytes(bytes, flush: true);
+        await destination.writeAsBytes(
+          await _codec.encryptBytes(bytes),
+          flush: true,
+        );
         return destination.path;
       } on Object {
         try {
@@ -130,6 +198,33 @@ class ImageStorageService {
     }
   }
 
+  Future<List<int>> readAttachmentBytes(String path) async {
+    final bytes = await File(path).readAsBytes();
+    if (!await isManagedImage(path)) return bytes;
+    try {
+      return await _codec.decryptBytes(bytes);
+    } on Object {
+      final marker = utf8.decode(bytes.take(7).toList(), allowMalformed: true);
+      if (marker.startsWith('enc:v1:')) rethrow;
+      // Migrate a legacy attachment in place on first read.
+      await File(path)
+          .writeAsBytes(await _codec.encryptBytes(bytes), flush: true);
+      return bytes;
+    }
+  }
+
+  Future<String> readablePath(String path) async {
+    if (!await isManagedImage(path)) return path;
+    final bytes = await readAttachmentBytes(path);
+    final temp = await getTemporaryDirectory();
+    final extension = _extension(path);
+    final output = File(
+      '${temp.path}${Platform.pathSeparator}kaagaz_view_${DateTime.now().microsecondsSinceEpoch}$extension',
+    );
+    await output.writeAsBytes(bytes, flush: true);
+    return output.path;
+  }
+
   /// Deletes a managed attachment only when no remaining case references it.
   /// Unmanaged legacy paths and shared attachments are retained.
   Future<bool> deleteIfUnreferenced(
@@ -139,13 +234,23 @@ class ImageStorageService {
     try {
       if (!await isManagedImage(path)) return true;
       final normalized = File(path).absolute.path;
-      final referenced = remainingCases.any(
-        (item) => item.documents.values.any(
+      final referenced = remainingCases.any((item) {
+        final documentReference = item.documents.values.any(
           (record) =>
               record.imagePath != null &&
               File(record.imagePath!).absolute.path == normalized,
-        ),
-      );
+        );
+        final historicalReference = item.journey.correctedDocuments.any(
+          (record) =>
+              record.previousVersion.imagePath != null &&
+              File(record.previousVersion.imagePath!).absolute.path ==
+                  normalized,
+        );
+        final journeyReference = item.journey.attachments.any(
+          (attachment) => File(attachment.path).absolute.path == normalized,
+        );
+        return documentReference || historicalReference || journeyReference;
+      });
       if (referenced) return true;
       final file = File(normalized);
       if (await file.exists()) await file.delete();
