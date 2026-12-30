@@ -14,10 +14,12 @@ class DashboardScreen extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onOpenCases,
+    required this.onOpenSchemes,
   });
 
   final AppController controller;
   final VoidCallback onOpenCases;
+  final VoidCallback onOpenSchemes;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +60,7 @@ class DashboardScreen extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6F4F1),
+                  color: AppTheme.subtle,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
@@ -82,6 +84,12 @@ class DashboardScreen extends StatelessWidget {
                 builder: (_) => CaseFormScreen(controller: controller),
               ),
             ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: onOpenSchemes,
+            icon: const Icon(Icons.explore_outlined),
+            label: Text(tr(context, 'schemeDirectory')),
           ),
           const SizedBox(height: 18),
           Row(

@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaagaz_compiler/models/beneficiary_case.dart';
 import 'package:kaagaz_compiler/services/correction_planner.dart';
 import 'package:kaagaz_compiler/services/correction_routes.dart';
 import 'package:kaagaz_compiler/services/mismatch_detector.dart';
+import 'package:kaagaz_compiler/services/rule_validation.dart';
+import 'package:kaagaz_compiler/services/rule_provenance.dart';
 
 PlannerAction _action(
   String id, {
@@ -66,6 +70,10 @@ PlannerAction _syntheticRule(
     effectiveDate: 'synthetic-effective-$id',
     lastVerified: 'synthetic-verified-$id',
     priority: priority,
+    sourceName: 'Synthetic source',
+    ruleVersion: 'synthetic-1',
+    sourceDisclaimer: 'Synthetic fixture only.',
+    sourceFreshness: RuleSourceFreshness.illustrative,
   );
 }
 
@@ -106,6 +114,45 @@ String _expectedMismatchActionId(String reviewKey) {
     hash = ((hash ^ byte) * 0x01000193) & 0xffffffff;
   }
   return 'mismatch_${hash.toRadixString(16).padLeft(8, '0')}';
+}
+
+Map<String, Object?> _jsonRule(
+  String id, {
+  List<String> prerequisites = const [],
+  String jurisdiction = 'Uttar Pradesh',
+  String scheme = 'PM-Kisan',
+  int priority = 1,
+  String verificationStatus = 'illustrative_demo',
+  String? sourceName,
+  String? sourceUrl,
+  String? ruleVersion,
+  String? sourceDisclaimer,
+  String? lastVerified,
+}) {
+  final json = <String, Object?>{
+    'id': id,
+    'jurisdiction': jurisdiction,
+    'scheme': scheme,
+    'relevant_document': 'Synthetic record',
+    'description': 'Synthetic description',
+    'description_hi': 'Synthetic Hindi description',
+    'prerequisites': prerequisites,
+    'office': 'Synthetic office',
+    'office_hi': 'Synthetic Hindi office',
+    'preparation': 'Synthetic preparation',
+    'preparation_hi': 'Synthetic Hindi preparation',
+    'source_url': sourceUrl ?? 'https://synthetic.invalid/$id',
+    'effective_date': null,
+    'last_verified': lastVerified,
+    'verification_status': verificationStatus,
+    'priority': priority,
+  };
+  if (sourceName != null) json['source_name'] = sourceName;
+  if (ruleVersion != null) json['rule_version'] = ruleVersion;
+  if (sourceDisclaimer != null) {
+    json['source_disclaimer'] = sourceDisclaimer;
+  }
+  return json;
 }
 
 void main() {
@@ -236,6 +283,13 @@ void main() {
     expect(actions.first.verificationStatus, 'illustrative_demo');
     expect(actions.first.effectiveDate, isNull);
     expect(actions.first.lastVerified, isNull);
+    expect(actions.first.sourceName, isNull);
+    expect(actions.first.ruleVersion, 'demo-1');
+    expect(
+      actions.first.sourceDisclaimer,
+      contains('Illustrative demo guidance'),
+    );
+    expect(actions.first.sourceFreshness, RuleSourceFreshness.illustrative);
   });
 
   test('matched rule instructions include its relevant records', () {
@@ -506,6 +560,220 @@ void main() {
         _action('two', prerequisites: ['one']),
       ]),
       throwsFormatException,
+    );
+  });
+
+  test(
+    'structured validation isolates malformed and independent valid rules',
+    () async {
+      final valid = _jsonRule('valid_rule');
+      final malformed = Map<String, Object?>.from(valid)
+        ..['id'] = 'malformed_rule'
+        ..['description_hi'] = 42
+        ..['prerequisites'] = 'not-an-array';
+      final result = await planner.loadRulesWithDiagnostics(
+        jsonText: jsonEncode([valid, malformed]),
+      );
+
+      expect(result.rules.map((rule) => rule.id), ['valid_rule']);
+      expect(
+        result.diagnostics.where(
+          (diagnostic) =>
+              diagnostic.status == RuleDiagnosticStatus.quarantined &&
+              diagnostic.ruleId == 'malformed_rule',
+        ),
+        isNotEmpty,
+      );
+      expect(
+        result.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category == RuleDiagnosticCategory.invalidType &&
+              diagnostic.field == 'description_hi',
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'structured validation rejects duplicate IDs and missing prerequisites',
+    () async {
+      final duplicateOne = _jsonRule('duplicate');
+      final duplicateTwo = _jsonRule('duplicate');
+      final orphan = _jsonRule('orphan', prerequisites: const ['missing_rule']);
+      final result = await planner.loadRulesWithDiagnostics(
+        jsonText: jsonEncode([duplicateOne, duplicateTwo, orphan]),
+      );
+
+      expect(result.rules, isEmpty);
+      expect(
+        result.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category == RuleDiagnosticCategory.duplicateId,
+        ),
+        isTrue,
+      );
+      expect(
+        result.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category ==
+                  RuleDiagnosticCategory.missingPrerequisite &&
+              diagnostic.ruleId == 'orphan',
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'structured validation quarantines cycles and self dependencies',
+    () async {
+      final cycleOne = _jsonRule('cycle_one', prerequisites: ['cycle_two']);
+      final cycleTwo = _jsonRule('cycle_two', prerequisites: ['cycle_one']);
+      final self = _jsonRule('self', prerequisites: ['self']);
+      final result = await planner.loadRulesWithDiagnostics(
+        jsonText: jsonEncode([cycleOne, cycleTwo, self]),
+      );
+
+      expect(result.rules, isEmpty);
+      expect(
+        result.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category == RuleDiagnosticCategory.dependencyCycle,
+        ),
+        isTrue,
+      );
+      expect(
+        result.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category == RuleDiagnosticCategory.selfDependency,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'structured validation detects malformed JSON and invalid context',
+    () async {
+      final malformed = await planner.loadRulesWithDiagnostics(
+        jsonText: '[{"id":',
+      );
+      expect(malformed.rules, isEmpty);
+      expect(
+        malformed.diagnostics.single.category,
+        RuleDiagnosticCategory.malformedJson,
+      );
+
+      final unknownState = await planner.loadRulesWithDiagnostics(
+        jsonText: jsonEncode([
+          _jsonRule('unknown_state', jurisdiction: 'UNKNOWN-STATE'),
+        ]),
+      );
+      expect(unknownState.rules, isEmpty);
+      expect(
+        unknownState.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category == RuleDiagnosticCategory.invalidContext &&
+              diagnostic.field == 'jurisdiction',
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'provenance validation rejects verified rules with missing metadata',
+    () async {
+      final result = await planner.loadRulesWithDiagnostics(
+        jsonText: jsonEncode([
+          _jsonRule('verified_missing_source', verificationStatus: 'verified'),
+        ]),
+      );
+
+      expect(result.rules, isEmpty);
+      expect(
+        result.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category ==
+                  RuleDiagnosticCategory.missingSourceMetadata &&
+              diagnostic.status == RuleDiagnosticStatus.quarantined,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'provenance validation rejects invalid status and malformed dates',
+    () async {
+      final invalidStatus = await planner.loadRulesWithDiagnostics(
+        jsonText: jsonEncode([
+          _jsonRule('bad_status', verificationStatus: 'official_claim'),
+        ]),
+      );
+      expect(invalidStatus.rules, isEmpty);
+      expect(
+        invalidStatus.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category ==
+              RuleDiagnosticCategory.invalidVerificationStatus,
+        ),
+        isTrue,
+      );
+
+      final invalidDate = await planner.loadRulesWithDiagnostics(
+        jsonText: jsonEncode([
+          _jsonRule(
+            'bad_date',
+            verificationStatus: 'illustrative_demo',
+            lastVerified: '2026-99-99',
+          ),
+        ]),
+      );
+      expect(invalidDate.rules, isEmpty);
+      expect(
+        invalidDate.diagnostics.any(
+          (diagnostic) =>
+              diagnostic.category == RuleDiagnosticCategory.invalidDate,
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  test('outdated verification is marked for review and preserved', () {
+    final validation = RuleValidationService(
+      freshnessPolicy: RuleFreshnessPolicy(
+        maximumVerificationAge: const Duration(days: 365),
+        referenceTime: DateTime(2027, 1, 1),
+      ),
+    );
+    final result = validation.validateEntries([
+      _jsonRule(
+        'outdated_verified',
+        verificationStatus: 'verified',
+        sourceName: 'Existing source',
+        sourceUrl: 'https://example.gov.in/source',
+        ruleVersion: '1.0',
+        sourceDisclaimer: 'Source reference',
+        lastVerified: '2025-01-01',
+      ),
+    ]);
+
+    expect(result.rules, hasLength(1));
+    expect(
+      result.rules.single.sourceFreshness,
+      RuleSourceFreshness.verificationOutdated,
+    );
+    expect(
+      result.diagnostics.any(
+        (diagnostic) =>
+            diagnostic.category ==
+                RuleDiagnosticCategory.outdatedVerification &&
+            diagnostic.status == RuleDiagnosticStatus.accepted,
+      ),
+      isTrue,
     );
   });
 }

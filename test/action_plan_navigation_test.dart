@@ -42,8 +42,13 @@ void main() {
     await pumpUntilIdle(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Home'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Your overview'), findsOneWidget);
-    expect(find.text('Ramesh Kumar'), findsOneWidget);
+    expect(find.text('Ramesh Kumar'), findsWidgets);
+
+    await tester.tap(find.text('Ramesh Kumar').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Review documents'), findsOneWidget);
+    expect(find.text('Ramesh Kumar'), findsWidgets);
   });
 }

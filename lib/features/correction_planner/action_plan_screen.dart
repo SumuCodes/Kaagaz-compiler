@@ -5,10 +5,12 @@ import '../../app/app_theme.dart';
 import '../../app/strings.dart';
 import '../../models/beneficiary_case.dart';
 import '../../services/correction_planner.dart';
+import '../../services/correction_routes.dart';
 import '../../services/field_authority_mapping.dart';
 import '../../services/sensitive_data.dart';
 import '../../services/mismatch_detector.dart';
 import '../../widgets/common.dart';
+import '../cases/case_journey_screen.dart';
 
 class ActionPlanHomeScreen extends StatelessWidget {
   const ActionPlanHomeScreen({super.key, required this.controller});
@@ -17,50 +19,53 @@ class ActionPlanHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final item = controller.cases.isEmpty ? null : controller.cases.first;
-    final stateName = item == null
-        ? ''
-        : controller.localizedStateName(
-            item.stateId,
-            controller.language,
-            item.state,
-          );
     return Scaffold(
       appBar: AppBar(title: Text(tr(context, 'plans'))),
-      body: item == null
-          ? Center(child: Text(tr(context, 'emptyCases')))
+      body: controller.cases.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  tr(context, 'emptyCases'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            )
           : ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
                 PageTitle(
                   title: tr(context, 'plans'),
                   subtitle: tr(context, 'confirmVariationFirst'),
                 ),
                 const SizedBox(height: 18),
-                Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(14),
-                    leading: const Icon(
-                      Icons.route_outlined,
-                      color: AppTheme.teal,
-                      size: 30,
-                    ),
-                    title: Text(maskSensitiveNumbers(item.beneficiaryName)),
-                    subtitle: Text(
-                      '${item.district}, $stateName · ${item.scheme}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ActionPlanScreen(
-                          controller: controller,
-                          caseId: item.id,
+                for (final item in controller.cases) ...[
+                  Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(14),
+                      leading: const Icon(
+                        Icons.route_outlined,
+                        color: AppTheme.teal,
+                        size: 30,
+                      ),
+                      title: Text(maskSensitiveNumbers(item.beneficiaryName)),
+                      subtitle: Text(
+                        '${item.district}, ${controller.localizedStateName(item.stateId, controller.language, item.state)} · ${item.scheme}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => ActionPlanScreen(
+                            controller: controller,
+                            caseId: item.id,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 10),
+                ],
                 Text(
                   tr(context, 'illustrative'),
                   style: Theme.of(context).textTheme.bodySmall,
@@ -87,7 +92,6 @@ class ActionPlanScreen extends StatefulWidget {
 
 class _ActionPlanScreenState extends State<ActionPlanScreen> {
   final _planner = const CorrectionPlanner();
-  late final Future<List<PlannerAction>> _rules = _planner.loadRules();
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +100,18 @@ class _ActionPlanScreenState extends State<ActionPlanScreen> {
       appBar: AppBar(
         title: Text(tr(context, 'plans')),
         actions: [
+          IconButton(
+            tooltip: tr(context, 'guidedAssistance'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CaseJourneyScreen(
+                  controller: widget.controller,
+                  caseId: widget.caseId,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.alt_route),
+          ),
           IconButton(
             tooltip: tr(context, 'home'),
             onPressed: widget.controller.requestHome,
@@ -109,7 +125,7 @@ class _ActionPlanScreenState extends State<ActionPlanScreen> {
           final item = widget.controller.caseById(widget.caseId);
           final comparisons = MismatchDetector().compareCase(item);
           return FutureBuilder<List<PlannerAction>>(
-            future: _rules,
+            future: widget.controller.correctionRules,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Center(
@@ -268,6 +284,10 @@ class _ActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final language = controller.language;
     final completed = item.completedActionIds.contains(action.id);
+    final description = language == 'hi'
+        ? action.descriptionHi.trim()
+        : action.description.trim();
+    final fallbackDescription = tr(context, 'manualReviewAction');
     final assessment = action.authorityAssessment;
     final comparedValues = action.comparisonField == null
         ? null
@@ -306,11 +326,9 @@ class _ActionCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      action.comparisonKey != null
-                          ? tr(context, 'manualReviewAction')
-                          : language == 'hi'
-                          ? action.descriptionHi
-                          : action.description,
+                      description.isNotEmpty
+                          ? description
+                          : fallbackDescription,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
@@ -411,14 +429,26 @@ class _ActionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                   ],
-                  _detailLine(
-                    context,
-                    Icons.verified_outlined,
-                    tr(context, 'routeVerifiedDate'),
-                    '${route.verifiedOn.year.toString().padLeft(4, '0')}-'
-                    '${route.verifiedOn.month.toString().padLeft(2, '0')}-'
-                    '${route.verifiedOn.day.toString().padLeft(2, '0')}',
-                  ),
+                  if (route.verifiedOn != null)
+                    _detailLine(
+                      context,
+                      Icons.verified_outlined,
+                      tr(context, 'routeVerifiedDate'),
+                      '${route.verifiedOn!.year.toString().padLeft(4, '0')}-'
+                      '${route.verifiedOn!.month.toString().padLeft(2, '0')}-'
+                      '${route.verifiedOn!.day.toString().padLeft(2, '0')}',
+                    ),
+                  if (route.verifiedOn == null)
+                    Text(
+                      tr(context, 'routeVerificationMissing'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  if (const RouteFreshnessPolicy().evaluate(route) ==
+                      RouteSourceFreshness.verificationOutdated)
+                    Text(
+                      tr(context, 'routeVerificationOutdated'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   const SizedBox(height: 8),
                   _detailLine(
                     context,

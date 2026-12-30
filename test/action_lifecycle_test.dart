@@ -6,6 +6,7 @@ import 'package:kaagaz_compiler/services/correction_planner.dart';
 import 'package:kaagaz_compiler/services/correction_routes.dart';
 import 'package:kaagaz_compiler/services/field_authority_mapping.dart';
 import 'package:kaagaz_compiler/services/mismatch_detector.dart';
+import 'package:kaagaz_compiler/services/rule_provenance.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 PlannerAction _rule(String id, {List<String> prerequisites = const []}) =>
@@ -38,6 +39,11 @@ PlannerAction _copyAction(
   String? suggestedChannel,
   String? reviewNote,
   List<String>? prerequisites,
+  String? sourceName,
+  String? ruleVersion,
+  String? sourceDisclaimer,
+  RuleSourceFreshness? sourceFreshness,
+  String? sourceVerificationStatus,
 }) => PlannerAction(
   id: id ?? action.id,
   description: action.description,
@@ -68,6 +74,12 @@ PlannerAction _copyAction(
   suggestedChannel: suggestedChannel ?? action.suggestedChannel,
   routes: routes ?? action.routes,
   applicableRuleIds: action.applicableRuleIds,
+  sourceName: sourceName ?? action.sourceName,
+  ruleVersion: ruleVersion ?? action.ruleVersion,
+  sourceDisclaimer: sourceDisclaimer ?? action.sourceDisclaimer,
+  sourceFreshness: sourceFreshness ?? action.sourceFreshness,
+  sourceVerificationStatus:
+      sourceVerificationStatus ?? action.sourceVerificationStatus,
 );
 
 CorrectionRoute _copyRoute(
@@ -390,6 +402,13 @@ void main() {
         _copyAction(current, whyItMatters: 'Changed safety explanation.'),
         _copyAction(current, suggestedChannel: 'Changed suggested channel.'),
         _copyAction(current, reviewNote: 'Changed review note.'),
+        _copyAction(current, sourceName: 'Changed source name'),
+        _copyAction(current, ruleVersion: 'changed-version'),
+        _copyAction(current, sourceDisclaimer: 'Changed source disclaimer.'),
+        _copyAction(
+          current,
+          sourceFreshness: RuleSourceFreshness.verificationOutdated,
+        ),
         _copyAction(current, authorityAssessment: changedAssessment),
         _copyAction(
           current,

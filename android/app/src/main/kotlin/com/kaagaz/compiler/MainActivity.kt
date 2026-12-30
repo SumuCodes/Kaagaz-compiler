@@ -1,4 +1,4 @@
-package com.example.smart_waste
+package com.kaagaz.compiler
 
 import io.flutter.embedding.android.FlutterActivity
 

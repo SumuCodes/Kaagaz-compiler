@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/beneficiary_case.dart';
+import '../models/case_journey.dart';
 import '../models/location.dart';
 import '../services/case_backup_service.dart';
 import '../services/case_repository.dart';
@@ -8,10 +9,15 @@ import '../services/correction_planner.dart';
 import '../services/correction_routes.dart';
 import '../services/field_authority_mapping.dart';
 import '../services/image_storage_service.dart';
+import '../services/application_readiness_engine.dart';
+import '../services/document_file_inspector.dart';
+import '../services/document_evidence_verifier.dart';
 import '../services/location_repository.dart';
 import '../services/mismatch_detector.dart';
 import '../services/mismatch_review_service.dart';
+import '../services/rule_validation.dart';
 import '../services/sensitive_data.dart';
+import '../services/secure_payload_codec.dart';
 
 class _ValidatedAction {
   const _ValidatedAction({required this.caseSnapshot, required this.action});
@@ -27,22 +33,32 @@ class AppController extends ChangeNotifier {
     ImageStorageService? imageStorageService,
     CorrectionPlanner correctionPlanner = const CorrectionPlanner(),
     Future<List<PlannerAction>> Function()? correctionRulesLoader,
-  }) : _repository = repository ?? CaseRepository(),
+    Future<RuleLoadResult> Function()? correctionRuleLoadResultLoader,
+  }) : _repository = repository ?? CaseRepository(codec: SecurePayloadCodec()),
        _locationRepository = locationRepository ?? const LocationRepository(),
        _imageStorageService = imageStorageService ?? ImageStorageService(),
        _correctionPlanner = correctionPlanner,
-       _correctionRulesLoader =
-           correctionRulesLoader ?? correctionPlanner.loadRules;
+       _correctionRuleLoadResultLoader =
+           correctionRuleLoadResultLoader ??
+           (correctionRulesLoader == null
+               ? correctionPlanner.loadRulesWithDiagnostics
+               : () async => RuleLoadResult(
+                   rules: await correctionRulesLoader(),
+                   diagnostics: const [],
+                 ));
 
   final CaseRepository _repository;
   final LocationRepository _locationRepository;
   final ImageStorageService _imageStorageService;
   final CorrectionPlanner _correctionPlanner;
-  final Future<List<PlannerAction>> Function() _correctionRulesLoader;
+  final Future<RuleLoadResult> Function() _correctionRuleLoadResultLoader;
+  late final Future<RuleLoadResult> _correctionRuleLoadResult =
+      _correctionRuleLoadResultLoader();
   late final Future<List<PlannerAction>> _correctionRules =
-      _correctionRulesLoader();
+      _correctionRuleLoadResult.then((result) => result.rules);
   late final CaseBackupService _backupService = CaseBackupService(
     _imageStorageService,
+    codec: SecurePayloadCodec(),
   );
   static const _reviewService = MismatchReviewService();
   List<BeneficiaryCase> cases = [];
@@ -51,6 +67,10 @@ class AppController extends ChangeNotifier {
   bool onboardingComplete = false;
   bool loading = true;
   VoidCallback? _homeHandler;
+
+  Future<List<PlannerAction>> get correctionRules => _correctionRules;
+  Future<RuleLoadResult> get correctionRuleLoadResult =>
+      _correctionRuleLoadResult;
 
   Future<void> initialize() async {
     locationCatalog = await _locationRepository.load();
@@ -137,13 +157,32 @@ class AppController extends ChangeNotifier {
       beneficiaryName: maskSensitiveNumbers(cleanName),
       district: cleanDistrict,
       state: cleanState,
+      stateId: LocationCatalog.canonicalStateId(item.stateId).isNotEmpty
+          ? LocationCatalog.canonicalStateId(item.stateId)
+          : LocationCatalog.canonicalStateId(cleanState),
       scheme: item.scheme.trim(),
+      schemeId: item.schemeId ?? _schemeIdFromName(item.scheme),
+      schemeRequirementVersion: item.schemeRequirementVersion == 'legacy-1'
+          ? 'legacy-1'
+          : item.schemeRequirementVersion,
       updatedAt: DateTime.now(),
     );
+    if (previous != null && previous.schemeId != candidate.schemeId) {
+      candidate = candidate.copyWith(
+        journey: candidate.journey.copyWith(
+          stage: JourneyStage.reviewRequirements,
+          completedStages: const {},
+          nextAction: 'Review scheme requirements',
+        ),
+      );
+    }
     if (previous != null && _comparisonInputsChanged(previous, candidate)) {
       candidate = candidate.copyWith(
         analysisStale: true,
         actionPlanStale: true,
+        readinessStateCode: 'grey',
+        readinessReasonCodes: const ['inputs_changed'],
+        readinessCalculatedAt: DateTime.now(),
         mismatchReviews: {
           for (final entry in candidate.mismatchReviews.entries)
             entry.key: entry.value.copyWith(isStale: true),
@@ -161,10 +200,17 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  String _schemeIdFromName(String value) =>
+      value.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+
   Future<void> saveDocument(String caseId, DocumentRecord record) async {
     final item = caseById(caseId);
     final documents = Map<DocumentType, DocumentRecord>.from(item.documents)
       ..[record.type] = record;
+    final evidence = await const DocumentEvidenceVerifier().verify(
+      record,
+      item.beneficiaryName,
+    );
     final clean = record.copyWith(
       name: maskSensitiveNumbers(record.name.trim()),
       originalName: record.originalName == null
@@ -172,6 +218,12 @@ class AppController extends ChangeNotifier {
           : maskSensitiveNumbers(record.originalName!.trim()),
       fatherName: maskSensitiveNumbers(record.fatherName.trim()),
       address: maskSensitiveNumbers(record.address.trim()),
+      versionId: '${DateTime.now().microsecondsSinceEpoch}',
+      uploadedAt: DateTime.now(),
+      extractionStatus: evidence.status.name,
+      extractionNote: evidence.note,
+      extractedText: evidence.extractedText,
+      extractionConfidence: evidence.confidence,
     );
     if (clean.status == DocumentStatus.available && clean.name.isEmpty) {
       throw StateError('requiredDocumentName');
@@ -183,22 +235,369 @@ class AppController extends ChangeNotifier {
     await saveCase(item.copyWith(documents: documents));
   }
 
+  Future<void> setConditionalApplicability(
+    String caseId,
+    String requirementId,
+    bool applies,
+  ) async {
+    if (requirementId.trim().isEmpty) {
+      throw ArgumentError.value(requirementId, 'requirementId');
+    }
+    final item = caseById(caseId);
+    final decisions = Map<String, bool>.from(item.conditionalApplicability)
+      ..[requirementId.trim()] = applies;
+    await saveCase(
+      item.copyWith(
+        conditionalApplicability: decisions,
+        journey: item.journey.copyWith(
+          stage: JourneyStage.uploadDocuments,
+          nextAction: 'Upload applicable documents',
+        ),
+      ),
+    );
+  }
+
+  Future<void> saveReadinessReport(
+    String caseId,
+    ApplicationReadinessReport report,
+  ) async {
+    final item = caseById(caseId);
+    await saveCase(
+      item.copyWith(
+        readinessStateCode: report.state.name,
+        readinessReasonCodes: report.reasonCodes,
+        readinessCalculatedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> saveCorrectedDocument(
+    String caseId,
+    DocumentRecord record, {
+    required DateTime correctionDate,
+    required String authority,
+    String acknowledgement = '',
+    String notes = '',
+  }) async {
+    final item = caseById(caseId);
+    final previous = item.documents[record.type];
+    if (previous == null ||
+        previous.status != DocumentStatus.available ||
+        previous.name.trim().isEmpty) {
+      throw StateError('previousDocumentRequired');
+    }
+    if (record.status != DocumentStatus.available ||
+        record.name.trim().isEmpty ||
+        !record.confirmed) {
+      throw StateError('correctedDocumentReviewRequired');
+    }
+    if (authority.trim().isEmpty) {
+      throw StateError('correctionAuthorityRequired');
+    }
+    final evidence = await const DocumentEvidenceVerifier().verify(
+      record,
+      item.beneficiaryName,
+    );
+    final cleaned = _cleanDocumentRecord(record).copyWith(
+      extractionStatus: evidence.status.name,
+      extractionNote: evidence.note,
+      extractedText: evidence.extractedText,
+      extractionConfidence: evidence.confidence,
+      versionId: '${DateTime.now().microsecondsSinceEpoch}',
+      uploadedAt: DateTime.now(),
+    );
+    final documents = Map<DocumentType, DocumentRecord>.from(item.documents)
+      ..[record.type] = cleaned;
+    final history = [
+      ...item.journey.correctedDocuments,
+      CorrectedDocumentRecord(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        type: record.type,
+        previousVersion: previous,
+        correctionDate: correctionDate,
+        authority: maskSensitiveNumbers(authority.trim()),
+        status: CorrectionVerificationStatus.awaitingExternalVerification,
+        createdAt: DateTime.now(),
+        acknowledgement: maskSensitiveNumbers(acknowledgement.trim()),
+        notes: maskSensitiveNumbers(notes.trim()),
+      ),
+    ];
+    await saveCase(
+      item.copyWith(
+        documents: documents,
+        journey: item.journey.copyWith(correctedDocuments: history),
+      ),
+    );
+  }
+
+  Future<void> saveRejectionReport(
+    String caseId, {
+    required String reason,
+    required String message,
+    required RejectionReportStatus status,
+  }) async {
+    final item = caseById(caseId);
+    if (reason.trim().isEmpty && message.trim().isEmpty) {
+      await saveCase(
+        item.copyWith(
+          journey: item.journey.copyWith(removeRejectionReport: true),
+        ),
+      );
+      return;
+    }
+    await saveCase(
+      item.copyWith(
+        journey: item.journey.copyWith(
+          rejectionReport: RejectionReport(
+            reason: maskSensitiveNumbers(reason.trim()),
+            message: maskSensitiveNumbers(message.trim()),
+            status: status,
+            updatedAt: DateTime.now(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> recordJourneyEvent(
+    String caseId, {
+    required JourneyEventType type,
+    DateTime? occurredAt,
+    String department = '',
+    String referenceNumber = '',
+    String notes = '',
+    String nextAction = '',
+    List<String> attachmentIds = const [],
+  }) async {
+    final item = caseById(caseId);
+    final events = [
+      ...item.journey.events,
+      JourneyEvent(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        type: type,
+        createdAt: occurredAt ?? DateTime.now(),
+        department: maskSensitiveNumbers(department.trim()),
+        referenceNumber: maskSensitiveNumbers(referenceNumber.trim()),
+        notes: maskSensitiveNumbers(notes.trim()),
+        nextAction: maskSensitiveNumbers(nextAction.trim()),
+        attachmentIds: attachmentIds,
+      ),
+    ];
+    await saveCase(
+      item.copyWith(journey: item.journey.copyWith(events: events)),
+    );
+  }
+
+  Future<JourneyAttachment> addJourneyAttachment(
+    String caseId,
+    String sourcePath, {
+    required String category,
+    String? originalName,
+  }) async {
+    final item = caseById(caseId);
+    final inspection = await const DocumentFileInspector().inspect(
+      sourcePath,
+      originalName: originalName,
+    );
+    if (!inspection.canProcess) {
+      throw StateError('documentFile${inspection.status.name}');
+    }
+    final storedPath = await _imageStorageService.storeCaseAttachment(
+      sourcePath,
+      caseId: caseId,
+      category: category,
+      originalName: originalName,
+    );
+    final attachment = JourneyAttachment(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: maskSensitiveNumbers(
+        originalName ?? sourcePath.split(RegExp(r'[/\\]')).last,
+      ),
+      path: storedPath,
+      category: category,
+      createdAt: DateTime.now(),
+    );
+    try {
+      await saveCase(
+        item.copyWith(
+          journey: item.journey.copyWith(
+            attachments: [...item.journey.attachments, attachment],
+          ),
+        ),
+      );
+    } on Object {
+      await _imageStorageService.deleteIfUnreferenced(storedPath, cases);
+      rethrow;
+    }
+    return attachment;
+  }
+
+  Future<bool> removeJourneyAttachment(
+    String caseId,
+    String attachmentId,
+  ) async {
+    final item = caseById(caseId);
+    final attachmentIndex = item.journey.attachments.indexWhere(
+      (value) => value.id == attachmentId,
+    );
+    if (attachmentIndex < 0) throw StateError('attachmentUnavailable');
+    final attachment = item.journey.attachments[attachmentIndex];
+    final attachments = item.journey.attachments
+        .where((value) => value.id != attachmentId)
+        .toList(growable: false);
+    final events = item.journey.events
+        .map(
+          (event) => event.copyWith(
+            attachmentIds: event.attachmentIds
+                .where((id) => id != attachmentId)
+                .toList(growable: false),
+          ),
+        )
+        .toList(growable: false);
+    await saveCase(
+      item.copyWith(
+        journey: item.journey.copyWith(
+          attachments: attachments,
+          events: events,
+        ),
+      ),
+    );
+    return _imageStorageService.deleteIfUnreferenced(attachment.path, cases);
+  }
+
+  Future<ExternalPortalHandoff> beginExternalPortalHandoff(
+    String caseId, {
+    required String serviceName,
+    required String host,
+  }) async {
+    final item = caseById(caseId);
+    if (serviceName.trim().isEmpty || host.trim().isEmpty) {
+      throw ArgumentError('An external service name and host are required.');
+    }
+    if (item.journey.pendingPortalHandoff != null) {
+      throw StateError('portalHandoffAlreadyPending');
+    }
+    final handoff = ExternalPortalHandoff(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      serviceName: maskSensitiveNumbers(serviceName.trim()),
+      host: host.trim().toLowerCase(),
+      startedAt: DateTime.now(),
+    );
+    await saveCase(
+      item.copyWith(
+        journey: item.journey.copyWith(pendingPortalHandoff: handoff),
+      ),
+    );
+    return handoff;
+  }
+
+  Future<void> completeExternalPortalHandoff(
+    String caseId,
+    String handoffId, {
+    required String notes,
+  }) async {
+    final item = caseById(caseId);
+    final handoff = item.journey.pendingPortalHandoff;
+    if (handoff == null || handoff.id != handoffId) {
+      throw StateError('portalHandoffOutOfDate');
+    }
+    final events = [
+      ...item.journey.events,
+      JourneyEvent(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        type: JourneyEventType.externalServiceVisited,
+        createdAt: DateTime.now(),
+        department: handoff.serviceName,
+        notes: maskSensitiveNumbers(notes.trim()),
+      ),
+    ];
+    await saveCase(
+      item.copyWith(
+        journey: item.journey.copyWith(
+          removePendingPortalHandoff: true,
+          events: events,
+        ),
+      ),
+    );
+  }
+
+  Future<void> dismissExternalPortalHandoff(
+    String caseId,
+    String handoffId,
+  ) async {
+    final item = caseById(caseId);
+    if (item.journey.pendingPortalHandoff?.id != handoffId) {
+      throw StateError('portalHandoffOutOfDate');
+    }
+    await saveCase(
+      item.copyWith(
+        journey: item.journey.copyWith(removePendingPortalHandoff: true),
+      ),
+    );
+  }
+
+  Future<void> markCorrectedDocumentReviewed(
+    String caseId,
+    String correctionId,
+  ) async {
+    final item = caseById(caseId);
+    final records = item.journey.correctedDocuments;
+    final index = records.indexWhere((record) => record.id == correctionId);
+    if (index < 0) throw StateError('correctionRecordOutOfDate');
+    final correction = records[index];
+    final updated = [...records];
+    updated[index] = CorrectedDocumentRecord(
+      id: correction.id,
+      type: correction.type,
+      previousVersion: correction.previousVersion,
+      correctionDate: correction.correctionDate,
+      authority: correction.authority,
+      status: CorrectionVerificationStatus.reviewedByUser,
+      createdAt: correction.createdAt,
+      acknowledgement: correction.acknowledgement,
+      notes: correction.notes,
+    );
+    await saveCase(
+      item.copyWith(
+        journey: item.journey.copyWith(correctedDocuments: updated),
+      ),
+    );
+  }
+
+  DocumentRecord _cleanDocumentRecord(DocumentRecord record) => record.copyWith(
+    name: maskSensitiveNumbers(record.name.trim()),
+    originalName: record.originalName == null
+        ? null
+        : maskSensitiveNumbers(record.originalName!.trim()),
+    fatherName: maskSensitiveNumbers(record.fatherName.trim()),
+    address: maskSensitiveNumbers(record.address.trim()),
+  );
+
   Future<String> storeDocumentImage(
     String caseId,
     DocumentType type,
     String sourcePath, {
     String? originalName,
-  }) => _imageStorageService.storeImage(
-    sourcePath,
-    caseId: caseId,
-    type: type,
-    originalName: originalName,
-  );
+  }) async {
+    final inspection = await const DocumentFileInspector().inspect(
+      sourcePath,
+      originalName: originalName,
+    );
+    if (!inspection.canProcess) {
+      throw StateError('documentFile${inspection.status.name}');
+    }
+    return _imageStorageService.storeImage(
+      sourcePath,
+      caseId: caseId,
+      type: type,
+      originalName: originalName,
+    );
+  }
 
   Future<Uint8List> createCaseBackup() => _backupService.createBackup(cases);
 
   Future<int> restoreCaseBackup(List<int> bytes) async {
-    final prepared = _backupService.validateBackup(bytes);
+    final prepared = await _backupService.validateBackupAsync(bytes);
     final existingIds = cases.map((item) => item.id).toSet();
     if (prepared.cases.any((item) => existingIds.contains(item.id))) {
       throw const CaseBackupException('duplicateExistingCaseIds');
@@ -557,6 +956,11 @@ class AppController extends ChangeNotifier {
         left.manualFallback == right.manualFallback &&
         left.reviewNote == right.reviewNote &&
         left.suggestedChannel == right.suggestedChannel &&
+        left.sourceName == right.sourceName &&
+        left.ruleVersion == right.ruleVersion &&
+        left.sourceDisclaimer == right.sourceDisclaimer &&
+        left.sourceFreshness == right.sourceFreshness &&
+        left.sourceVerificationStatus == right.sourceVerificationStatus &&
         sameList(left.applicableRuleIds, right.applicableRuleIds) &&
         left.routes.length == right.routes.length &&
         List.generate(
@@ -565,22 +969,55 @@ class AppController extends ChangeNotifier {
         ).every((index) => _sameRoute(left.routes[index], right.routes[index]));
   }
 
-  bool _sameRoute(CorrectionRoute left, CorrectionRoute right) =>
-      left.id == right.id &&
-      left.field == right.field &&
-      left.category == right.category &&
-      left.fixChannel == right.fixChannel &&
-      left.fixChannelHi == right.fixChannelHi &&
-      left.instructions == right.instructions &&
-      left.instructionsHi == right.instructionsHi &&
-      left.offlineFallback == right.offlineFallback &&
-      left.offlineFallbackHi == right.offlineFallbackHi &&
-      left.destinationUrl == right.destinationUrl &&
-      left.sourceUrl == right.sourceUrl &&
-      left.verifiedOn == right.verifiedOn &&
-      left.scope == right.scope &&
-      left.disclaimer == right.disclaimer &&
-      left.disclaimerHi == right.disclaimerHi;
+  bool _sameRoute(CorrectionRoute left, CorrectionRoute right) {
+    if (left.id != right.id ||
+        left.field != right.field ||
+        left.category != right.category ||
+        left.fixChannel != right.fixChannel ||
+        left.fixChannelHi != right.fixChannelHi ||
+        left.instructions != right.instructions ||
+        left.instructionsHi != right.instructionsHi ||
+        left.offlineFallback != right.offlineFallback ||
+        left.offlineFallbackHi != right.offlineFallbackHi ||
+        left.destinationUrl != right.destinationUrl ||
+        left.sourceUrl != right.sourceUrl ||
+        left.verifiedOn != right.verifiedOn ||
+        left.scope != right.scope ||
+        left.kind != right.kind ||
+        left.schemeId != right.schemeId ||
+        left.stateId != right.stateId ||
+        left.sourceName != right.sourceName ||
+        left.sourceTitle != right.sourceTitle ||
+        left.disclaimer != right.disclaimer ||
+        left.disclaimerHi != right.disclaimerHi ||
+        left.steps.length != right.steps.length) {
+      return false;
+    }
+
+    for (var index = 0; index < left.steps.length; index++) {
+      final a = left.steps[index];
+      final b = right.steps[index];
+      if (a.title != b.title ||
+          a.titleHi != b.titleHi ||
+          a.description != b.description ||
+          a.descriptionHi != b.descriptionHi ||
+          a.expectedEvidence != b.expectedEvidence ||
+          a.expectedEvidenceHi != b.expectedEvidenceHi ||
+          !_sameStringList(a.prerequisites, b.prerequisites) ||
+          !_sameStringList(a.requiredDocuments, b.requiredDocuments)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool _sameStringList(List<String> left, List<String> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index] != right[index]) return false;
+    }
+    return true;
+  }
 
   BeneficiaryCase caseById(String id) {
     return cases.firstWhere((item) => item.id == id);
@@ -620,6 +1057,15 @@ class AppController extends ChangeNotifier {
         .map((record) => record.imagePath)
         .whereType<String>()
         .toSet();
+    for (final item in removed) {
+      attachmentPaths
+        ..addAll(
+          item.journey.correctedDocuments
+              .map((record) => record.previousVersion.imagePath)
+              .whereType<String>(),
+        )
+        ..addAll(item.journey.attachments.map((attachment) => attachment.path));
+    }
     for (final path in attachmentPaths) {
       if (!await _imageStorageService.deleteIfUnreferenced(path, updated)) {
         cleanupSucceeded = false;
@@ -640,6 +1086,15 @@ class AppController extends ChangeNotifier {
         .map((record) => record.imagePath)
         .whereType<String>()
         .toSet();
+    for (final item in removed) {
+      paths
+        ..addAll(
+          item.journey.correctedDocuments
+              .map((record) => record.previousVersion.imagePath)
+              .whereType<String>(),
+        )
+        ..addAll(item.journey.attachments.map((attachment) => attachment.path));
+    }
     for (final path in paths) {
       await _imageStorageService.deleteIfUnreferenced(path, updated);
     }
@@ -668,7 +1123,13 @@ class AppController extends ChangeNotifier {
       if (a?.status != b?.status ||
           a?.name != b?.name ||
           a?.fatherName != b?.fatherName ||
-          a?.address != b?.address) {
+          a?.address != b?.address ||
+          a?.imagePath != b?.imagePath ||
+          a?.imageName != b?.imageName ||
+          a?.confirmed != b?.confirmed ||
+          a?.versionId != b?.versionId ||
+          a?.extractionStatus != b?.extractionStatus ||
+          a?.extractionConfidence != b?.extractionConfidence) {
         return true;
       }
     }

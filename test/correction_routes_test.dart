@@ -41,7 +41,7 @@ void main() {
         (route) => route.id == 'aadhaar_demographic_centre',
       );
       expect(centre.fixChannel, contains('Centre'));
-      expect(centre.destinationUrl, 'https://bhuvan-app3.nrsc.gov.in/aadhaar/');
+      expect(centre.destinationUrl, 'https://bhuvan.nrsc.gov.in/aadhaar/');
       expect(centre.instructions, contains('name, date-of-birth or gender'));
       expect(
         centre.disclaimer,
@@ -63,6 +63,49 @@ void main() {
       contains('not a universal field-correction form'),
     );
     expect(route.scope, CorrectionRouteScope.scheme);
+  });
+
+  test('explicitly different scheme does not receive PM-Kisan guidance', () {
+    final routes = registry.forComparison(
+      field: 'address',
+      documents: const [DocumentType.aadhaar, DocumentType.khatauni],
+      scheme: 'Unrelated Scheme',
+    );
+    expect(
+      routes.where((route) => route.id == 'pm_kisan_portal_reference'),
+      isEmpty,
+    );
+  });
+
+  test('state-specific route requires a matching state context', () {
+    final route = CorrectionRoute(
+      id: 'state-specific',
+      field: 'name',
+      category: 'identity',
+      fixChannel: 'State authority',
+      fixChannelHi: 'राज्य प्राधिकरण',
+      instructions: '',
+      instructionsHi: '',
+      offlineFallback: '',
+      offlineFallbackHi: '',
+      sourceUrl: '',
+      scope: CorrectionRouteScope.state,
+      stateId: 'UP',
+      disclaimer: '',
+      disclaimerHi: '',
+    );
+    final registry = CorrectionRouteRegistry(routes: [route]);
+
+    List<CorrectionRoute> routesFor(String? stateId) =>
+        registry.allForComparison(
+          field: 'name',
+          documents: const [DocumentType.aadhaar, DocumentType.khatauni],
+          stateId: stateId,
+        );
+
+    expect(routesFor(null), isEmpty);
+    expect(routesFor('BR'), isEmpty);
+    expect(routesFor('up'), hasLength(1));
   });
 
   test(
@@ -122,7 +165,7 @@ void main() {
           .singleWhere((route) => route.id == 'aadhaar_address_online');
       expect(route.instructions, isNotEmpty);
       expect(route.instructionsHi.codeUnitAt(0), 0x092F);
-      expect(route.verifiedOn, DateTime(2026, 12, 27));
+      expect(route.verifiedOn, DateTime(2026, 12, 30));
     },
   );
 }

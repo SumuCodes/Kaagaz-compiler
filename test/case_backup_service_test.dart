@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaagaz_compiler/app/app_controller.dart';
 import 'package:kaagaz_compiler/models/beneficiary_case.dart';
+import 'package:kaagaz_compiler/models/case_journey.dart';
 import 'package:kaagaz_compiler/services/case_backup_service.dart';
 import 'package:kaagaz_compiler/services/case_repository.dart';
 import 'package:kaagaz_compiler/services/image_storage_service.dart';
@@ -82,12 +83,77 @@ void main() {
     expect(restoredDocument.name, 'Example Person');
     expect(restoredDocument.originalName, 'Example P.');
     expect(restoredDocument.imagePath, isNot(source.path));
-    expect(await File(restoredDocument.imagePath!).readAsBytes(), [
+    expect(await imageStorage.readAttachmentBytes(restoredDocument.imagePath!), [
       7,
       8,
       9,
       10,
     ]);
+  });
+
+  test('backup round trip retains journey and corrected-document attachments', () async {
+    final previous = File(
+      '${tempDirectory.path}${Platform.pathSeparator}previous.pdf',
+    );
+    final evidence = File(
+      '${tempDirectory.path}${Platform.pathSeparator}receipt.pdf',
+    );
+    await previous.writeAsBytes([1, 2, 3]);
+    await evidence.writeAsBytes([4, 5, 6]);
+    final item = BeneficiaryCase(
+      id: 'journey-backup-case',
+      beneficiaryName: 'Synthetic Applicant',
+      district: 'Example District',
+      createdAt: DateTime(2026, 1, 1),
+      journey: CaseJourney(
+        events: [
+          JourneyEvent(
+            id: 'event-1',
+            type: JourneyEventType.acknowledgementReceived,
+            createdAt: DateTime(2026, 1, 2),
+            attachmentIds: ['evidence-1'],
+          ),
+        ],
+        attachments: [
+          JourneyAttachment(
+            id: 'evidence-1',
+            name: 'receipt.pdf',
+            path: evidence.path,
+            category: 'application_evidence',
+            createdAt: DateTime(2026, 1, 2),
+          ),
+        ],
+        correctedDocuments: [
+          CorrectedDocumentRecord(
+            id: 'correction-1',
+            type: DocumentType.aadhaar,
+            previousVersion: DocumentRecord(
+              type: DocumentType.aadhaar,
+              name: 'Previous synthetic name',
+              imagePath: previous.path,
+              imageName: 'previous.pdf',
+            ),
+            correctionDate: DateTime(2026, 1, 2),
+            authority: 'Synthetic authority',
+            status: CorrectionVerificationStatus.awaitingExternalVerification,
+            createdAt: DateTime(2026, 1, 2),
+          ),
+        ],
+      ),
+    );
+
+    final backup = await backupService.createBackup([item]);
+    final prepared = backupService.validateBackup(backup);
+    final restored = (await backupService.storeAttachments(prepared)).single;
+    final restoredCorrection = restored.journey.correctedDocuments.single;
+    final restoredEvidence = restored.journey.attachments.single;
+
+    expect(restored.journey.events.single.attachmentIds, ['evidence-1']);
+    expect(
+      await imageStorage.readAttachmentBytes(restoredCorrection.previousVersion.imagePath!),
+      [1, 2, 3],
+    );
+    expect(await imageStorage.readAttachmentBytes(restoredEvidence.path), [4, 5, 6]);
   });
 
   test('rejects invalid archives before restoring cases', () {

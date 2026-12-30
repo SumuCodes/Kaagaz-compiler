@@ -6,6 +6,7 @@ import '../cases/cases_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../settings/settings_screen.dart';
 import '../correction_planner/action_plan_screen.dart';
+import '../schemes/government_directory_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.controller});
@@ -42,8 +43,13 @@ class _MainShellState extends State<MainShell> {
       DashboardScreen(
         controller: widget.controller,
         onOpenCases: () => setState(() => _selectedIndex = 1),
+        onOpenSchemes: () => setState(() => _selectedIndex = 2),
       ),
       CasesScreen(controller: widget.controller),
+      GovernmentDirectoryScreen(
+        controller: widget.controller,
+        onOpenCases: () => setState(() => _selectedIndex = 1),
+      ),
       ActionPlanHomeScreen(controller: widget.controller),
       SettingsScreen(controller: widget.controller),
     ];
@@ -65,6 +71,11 @@ class _MainShellState extends State<MainShell> {
             icon: const Icon(Icons.folder_outlined),
             selectedIcon: const Icon(Icons.folder),
             label: tr(context, 'cases'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.explore_outlined),
+            selectedIcon: const Icon(Icons.explore),
+            label: tr(context, 'schemeDirectoryShort'),
           ),
           NavigationDestination(
             icon: const Icon(Icons.route_outlined),

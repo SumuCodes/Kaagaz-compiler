@@ -5,7 +5,9 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 import '../models/beneficiary_case.dart';
+import '../models/case_journey.dart';
 import 'image_storage_service.dart';
+import 'secure_payload_codec.dart';
 
 class CaseBackupException implements Exception {
   const CaseBackupException(this.messageKey);
@@ -25,7 +27,7 @@ class PreparedCaseBackup {
 
 /// Reads and writes versioned Kaagaz Compiler ZIP backups.
 class CaseBackupService {
-  CaseBackupService(this._imageStorage);
+  CaseBackupService(this._imageStorage, {this._codec});
 
   static const _format = 'kaagaz_compiler_backup';
   static const _version = 1;
@@ -37,8 +39,20 @@ class CaseBackupService {
   static const _maxEntries = 10000;
 
   final ImageStorageService _imageStorage;
+  final SecurePayloadCodec? _codec;
 
   Future<Uint8List> createBackup(List<BeneficiaryCase> cases) async {
+    final plain = await _createPlainBackup(cases);
+    if (_codec == null) return plain;
+    final encrypted = await _codec.encrypt(base64Encode(plain));
+    final result = Uint8List.fromList(utf8.encode(encrypted));
+    if (result.length > _maxArchiveBytes) {
+      throw const CaseBackupException('backupTooLarge');
+    }
+    return result;
+  }
+
+  Future<Uint8List> _createPlainBackup(List<BeneficiaryCase> cases) async {
     try {
       final archive = Archive();
       final attachmentNamesByPath = <String, String>{};
@@ -51,37 +65,62 @@ class CaseBackupService {
         final documents = Map<String, dynamic>.from(
           caseJson['documents']! as Map,
         );
-        for (final entry in item.documents.entries) {
-          final imagePath = entry.value.imagePath;
-          if (imagePath == null || imagePath.isEmpty) continue;
-
-          final source = File(imagePath);
-          if (!await source.exists()) {
+        Future<String?> archiveAttachment(
+          String? path,
+          String? originalName,
+        ) async {
+          if (path == null || path.isEmpty) return path;
+          if (!await _imageStorage.imageExists(path)) {
             throw const CaseBackupException('backupImageMissing');
           }
-          final key = source.absolute.path;
+          final key = File(path).absolute.path;
           var archiveName = attachmentNamesByPath[key];
           if (archiveName == null) {
             archiveName = _attachmentArchiveName(
               attachmentBytes.length + 1,
-              entry.value.imageName ?? imagePath,
+              originalName ?? path,
             );
-            final bytes = await source.readAsBytes();
-            if (bytes.length > _maxEntryBytes) {
+            final fileBytes = await _imageStorage.readAttachmentBytes(path);
+            if (fileBytes.length > _maxEntryBytes) {
               throw const CaseBackupException('backupTooLarge');
             }
             attachmentNamesByPath[key] = archiveName;
-            attachmentBytes[archiveName] = bytes;
+            attachmentBytes[archiveName] = fileBytes;
           }
+          return archiveName;
+        }
+
+        for (final entry in item.documents.entries) {
           final documentJson = Map<String, dynamic>.from(
             documents[entry.key.name] as Map,
           );
           documents[entry.key.name] = {
             ...documentJson,
-            'imagePath': archiveName,
+            'imagePath': await archiveAttachment(
+              entry.value.imagePath,
+              entry.value.imageName,
+            ),
           };
         }
-        caseData.add({...caseJson, 'documents': documents});
+
+        final journey = Map<String, dynamic>.from(caseJson['journey']! as Map);
+        final rawCorrections = journey['correctedDocuments'] as List<dynamic>;
+        journey['correctedDocuments'] = [
+          for (final rawCorrection in rawCorrections)
+            await _archiveCorrection(
+              Map<String, dynamic>.from(rawCorrection as Map),
+              archiveAttachment,
+            ),
+        ];
+        final rawJourneyAttachments = journey['attachments'] as List<dynamic>;
+        journey['attachments'] = [
+          for (final rawAttachment in rawJourneyAttachments)
+            await _archiveJourneyAttachment(
+              Map<String, dynamic>.from(rawAttachment as Map),
+              archiveAttachment,
+            ),
+        ];
+        caseData.add({...caseJson, 'documents': documents, 'journey': journey});
       }
 
       final createdAt = DateTime.now().toUtc();
@@ -179,17 +218,28 @@ class CaseBackupService {
           throw const CaseBackupException('duplicateBackupCaseIds');
         }
         for (final record in item.documents.values) {
-          final imagePath = record.imagePath;
-          if (imagePath == null) continue;
-          if (!_isSafeAttachmentReference(imagePath)) {
-            throw const CaseBackupException('invalidBackup');
-          }
-          final file = files[imagePath];
-          if (file == null) {
-            throw const CaseBackupException('invalidBackup');
-          }
-          referencedAttachments.add(imagePath);
-          attachments.putIfAbsent(imagePath, () => _readArchiveFile(file));
+          _collectAttachment(
+            record.imagePath,
+            files,
+            referencedAttachments,
+            attachments,
+          );
+        }
+        for (final correction in item.journey.correctedDocuments) {
+          _collectAttachment(
+            correction.previousVersion.imagePath,
+            files,
+            referencedAttachments,
+            attachments,
+          );
+        }
+        for (final attachment in item.journey.attachments) {
+          _collectAttachment(
+            attachment.path,
+            files,
+            referencedAttachments,
+            attachments,
+          );
         }
         parsedCases.add(item);
       }
@@ -200,6 +250,20 @@ class CaseBackupService {
         throw const CaseBackupException('invalidBackup');
       }
       return PreparedCaseBackup(cases: parsedCases, attachments: attachments);
+    } on CaseBackupException {
+      rethrow;
+    } on Object {
+      throw const CaseBackupException('invalidBackup');
+    }
+  }
+
+  Future<PreparedCaseBackup> validateBackupAsync(List<int> bytes) async {
+    if (_codec == null) return validateBackup(bytes);
+    try {
+      final encoded = utf8.decode(bytes);
+      if (!encoded.startsWith('enc:v1:')) return validateBackup(bytes);
+      final clear = await _codec.decrypt(encoded);
+      return validateBackup(base64Decode(clear));
     } on CaseBackupException {
       rethrow;
     } on Object {
@@ -236,9 +300,157 @@ class CaseBackupService {
         }
         documents[entry.key] = entry.value.copyWith(imagePath: managedPath);
       }
-      restoredCases.add(item.copyWith(documents: documents));
+      final corrections = <CorrectedDocumentRecord>[];
+      for (final correction in item.journey.correctedDocuments) {
+        final previousPath = correction.previousVersion.imagePath;
+        final restoredPath = previousPath == null
+            ? null
+            : await _storeArchiveAttachment(
+                previousPath,
+                backup,
+                managedPaths,
+                caseId: item.id,
+                type: correction.type,
+              );
+        corrections.add(
+          CorrectedDocumentRecord(
+            id: correction.id,
+            type: correction.type,
+            previousVersion: correction.previousVersion.copyWith(
+              imagePath: restoredPath,
+            ),
+            correctionDate: correction.correctionDate,
+            authority: correction.authority,
+            status: correction.status,
+            createdAt: correction.createdAt,
+            acknowledgement: correction.acknowledgement,
+            notes: correction.notes,
+          ),
+        );
+      }
+      final journeyAttachments = <JourneyAttachment>[];
+      for (final attachment in item.journey.attachments) {
+        final restoredPath = await _storeJourneyAttachment(
+          attachment,
+          backup,
+          managedPaths,
+          item.id,
+        );
+        journeyAttachments.add(
+          JourneyAttachment(
+            id: attachment.id,
+            name: attachment.name,
+            path: restoredPath,
+            category: attachment.category,
+            createdAt: attachment.createdAt,
+          ),
+        );
+      }
+      restoredCases.add(
+        item.copyWith(
+          documents: documents,
+          journey: item.journey.copyWith(
+            correctedDocuments: corrections,
+            attachments: journeyAttachments,
+          ),
+        ),
+      );
     }
+
     return restoredCases;
+  }
+
+  void _collectAttachment(
+    String? imagePath,
+    Map<String, ArchiveFile> files,
+    Set<String> referencedAttachments,
+    Map<String, List<int>> attachments,
+  ) {
+    if (imagePath == null) return;
+    if (!_isSafeAttachmentReference(imagePath)) {
+      throw const CaseBackupException('invalidBackup');
+    }
+    final file = files[imagePath];
+    if (file == null) throw const CaseBackupException('invalidBackup');
+    referencedAttachments.add(imagePath);
+    attachments.putIfAbsent(imagePath, () => _readArchiveFile(file));
+  }
+
+  Future<Map<String, Object?>> _archiveCorrection(
+    Map<String, dynamic> correction,
+    Future<String?> Function(String?, String?) archiveAttachment,
+  ) async {
+    final previous = Map<String, dynamic>.from(
+      correction['previousVersion'] as Map,
+    );
+    return {
+      ...correction,
+      'previousVersion': {
+        ...previous,
+        'imagePath': await archiveAttachment(
+          previous['imagePath'] as String?,
+          previous['imageName'] as String?,
+        ),
+      },
+    };
+  }
+
+  Future<Map<String, Object?>> _archiveJourneyAttachment(
+    Map<String, dynamic> attachment,
+    Future<String?> Function(String?, String?) archiveAttachment,
+  ) async => {
+    ...attachment,
+    'path': await archiveAttachment(
+      attachment['path'] as String?,
+      attachment['name'] as String?,
+    ),
+  };
+
+  Future<String> _storeArchiveAttachment(
+    String archivePath,
+    PreparedCaseBackup backup,
+    Map<String, String> managedPaths, {
+    required String caseId,
+    required DocumentType type,
+  }) async {
+    var managedPath = managedPaths[archivePath];
+    if (managedPath != null) return managedPath;
+    final bytes = backup.attachments[archivePath];
+    if (bytes == null) throw const CaseBackupException('invalidBackup');
+    managedPath = await _imageStorage.storeImageBytes(
+      bytes,
+      caseId: caseId,
+      type: type,
+      originalName: archivePath,
+    );
+    if (!await _imageStorage.imageExists(managedPath)) {
+      throw const CaseBackupException('restoreFailed');
+    }
+    managedPaths[archivePath] = managedPath;
+    return managedPath;
+  }
+
+  Future<String> _storeJourneyAttachment(
+    JourneyAttachment attachment,
+    PreparedCaseBackup backup,
+    Map<String, String> managedPaths,
+    String caseId,
+  ) async {
+    var managedPath = managedPaths[attachment.path];
+    if (managedPath != null) return managedPath;
+    final bytes = backup.attachments[attachment.path];
+    if (bytes == null) throw const CaseBackupException('invalidBackup');
+    managedPath = await _imageStorage.storeCaseAttachmentBytes(
+      bytes,
+      caseId: caseId,
+      category: attachment.category,
+      originalName: attachment.name,
+    );
+    if (!await _imageStorage.imageExists(managedPath)) {
+      throw const CaseBackupException('restoreFailed');
+    }
+    managedPaths[attachment.path] = managedPath;
+    return managedPath;
   }
 
   Map<String, dynamic> _decodeJsonMap(List<int> bytes) {

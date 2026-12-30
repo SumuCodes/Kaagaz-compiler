@@ -7,6 +7,8 @@ import '../models/location.dart';
 import 'mismatch_detector.dart';
 import 'field_authority_mapping.dart';
 import 'correction_routes.dart';
+import 'rule_validation.dart';
+import 'rule_provenance.dart';
 
 class PlannerAction {
   const PlannerAction({
@@ -39,6 +41,11 @@ class PlannerAction {
     this.suggestedChannel,
     this.routes = const [],
     this.applicableRuleIds = const [],
+    this.sourceName,
+    this.ruleVersion,
+    this.sourceDisclaimer,
+    this.sourceFreshness = RuleSourceFreshness.unverified,
+    this.sourceVerificationStatus,
   });
 
   final String id;
@@ -70,6 +77,11 @@ class PlannerAction {
   final String? suggestedChannel;
   final List<CorrectionRoute> routes;
   final List<String> applicableRuleIds;
+  final String? sourceName;
+  final String? ruleVersion;
+  final String? sourceDisclaimer;
+  final RuleSourceFreshness sourceFreshness;
+  final String? sourceVerificationStatus;
 
   bool get isIllustrative => verificationStatus != 'verified';
 
@@ -85,11 +97,14 @@ class PlannerAction {
     officeHi: json['office_hi'] as String,
     preparation: json['preparation'] as String,
     preparationHi: json['preparation_hi'] as String,
-    sourceUrl: json['source_url'] as String,
+    sourceUrl: json['source_url'] as String? ?? '',
     verificationStatus: json['verification_status'] as String,
     effectiveDate: json['effective_date'] as String?,
     lastVerified: json['last_verified'] as String?,
     priority: json['priority'] as int,
+    sourceName: json['source_name'] as String?,
+    ruleVersion: json['rule_version'] as String?,
+    sourceDisclaimer: json['source_disclaimer'] as String?,
   );
 }
 
@@ -101,23 +116,84 @@ class CorrectionPlanner {
   final CorrectionRouteRegistry routeRegistry;
 
   Future<List<PlannerAction>> loadRules() async {
-    final jsonText = await rootBundle.loadString(
-      'assets/data/correction_rules.json',
+    final result = await loadRulesWithDiagnostics();
+    final fatal = result.diagnostics.where(
+      (diagnostic) =>
+          diagnostic.status == RuleDiagnosticStatus.rejected &&
+          (diagnostic.category == RuleDiagnosticCategory.malformedJson ||
+              diagnostic.category == RuleDiagnosticCategory.assetLoadFailure),
     );
-    final entries = jsonDecode(jsonText) as List<dynamic>;
-    final actions = entries
-        .map(
-          (entry) =>
-              PlannerAction.fromJson(Map<String, dynamic>.from(entry as Map)),
-        )
-        .toList();
-    validateDependencies(actions);
-    return actions;
+    if (fatal.isNotEmpty) {
+      throw RuleLoadException(fatal.first.explanation);
+    }
+    return result.rules;
+  }
+
+  Future<RuleLoadResult> loadRulesWithDiagnostics({String? jsonText}) async {
+    String text;
+    try {
+      text =
+          jsonText ??
+          await rootBundle.loadString('assets/data/correction_rules.json');
+    } on Object catch (error) {
+      return RuleLoadResult(
+        rules: const [],
+        diagnostics: [
+          RuleDiagnostic(
+            index: -1,
+            category: RuleDiagnosticCategory.assetLoadFailure,
+            explanation: 'Correction rules asset could not be loaded: $error',
+            status: RuleDiagnosticStatus.rejected,
+          ),
+        ],
+      );
+    }
+
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! List) {
+        return RuleLoadResult(
+          rules: const [],
+          diagnostics: const [
+            RuleDiagnostic(
+              index: -1,
+              category: RuleDiagnosticCategory.malformedJson,
+              explanation: 'Correction rules JSON must contain an array.',
+              status: RuleDiagnosticStatus.rejected,
+            ),
+          ],
+        );
+      }
+      return const RuleValidationService().validateEntries(decoded);
+    } on FormatException catch (error) {
+      return RuleLoadResult(
+        rules: const [],
+        diagnostics: [
+          RuleDiagnostic(
+            index: -1,
+            category: RuleDiagnosticCategory.malformedJson,
+            explanation: 'Correction rules JSON is malformed: $error',
+            status: RuleDiagnosticStatus.rejected,
+          ),
+        ],
+      );
+    } on Object catch (error) {
+      return RuleLoadResult(
+        rules: const [],
+        diagnostics: [
+          RuleDiagnostic(
+            index: -1,
+            category: RuleDiagnosticCategory.malformedJson,
+            explanation: 'Correction rules could not be decoded safely: $error',
+            status: RuleDiagnosticStatus.rejected,
+          ),
+        ],
+      );
+    }
   }
 
   List<PlannerAction> orderActions(List<PlannerAction> actions) {
     validateDependencies(actions);
-    final byId = {for (final action in actions) action.id: action};
     final completed = <String>{};
     final ordered = <PlannerAction>[];
     while (ordered.length < actions.length) {
@@ -134,10 +210,8 @@ class CorrectionPlanner {
         throw FormatException('Correction-plan dependencies contain a cycle.');
       }
       for (final action in ready) {
-        if (byId.containsKey(action.id)) {
-          ordered.add(action);
-          completed.add(action.id);
-        }
+        ordered.add(action);
+        completed.add(action.id);
       }
     }
     return ordered;
@@ -163,17 +237,23 @@ class CorrectionPlanner {
     List<PlannerAction> actions,
     Set<String> ids,
   ) {
-    final completed = <String>{};
-    while (completed.length < ids.length) {
-      final ready = actions.where(
-        (action) =>
-            !completed.contains(action.id) &&
-            action.prerequisites.every(completed.contains),
-      );
-      if (ready.isEmpty) {
+    final byId = {for (final action in actions) action.id: action};
+    final state = <String, int>{};
+    void visit(String id) {
+      final current = state[id] ?? 0;
+      if (current == 1) {
         throw FormatException('Correction-plan dependencies contain a cycle.');
       }
-      completed.addAll(ready.map((action) => action.id));
+      if (current == 2) return;
+      state[id] = 1;
+      for (final prerequisite in byId[id]!.prerequisites) {
+        visit(prerequisite);
+      }
+      state[id] = 2;
+    }
+
+    for (final id in ids) {
+      visit(id);
     }
   }
 
@@ -211,6 +291,8 @@ class CorrectionPlanner {
           routes: routeRegistry.forComparison(
             field: comparison.field,
             documents: [comparison.leftDocument, comparison.rightDocument],
+            stateId: comparison.stateId,
+            scheme: comparison.scheme ?? '',
           ),
         );
       }
@@ -219,6 +301,8 @@ class CorrectionPlanner {
           : routeRegistry.forComparison(
               field: comparison.field,
               documents: [comparison.leftDocument, comparison.rightDocument],
+              stateId: comparison.stateId,
+              scheme: comparison.scheme ?? '',
             );
       final actionKey = applicableRules.isEmpty
           ? jsonEncode([
@@ -254,6 +338,7 @@ class CorrectionPlanner {
           effectiveDate: null,
           lastVerified: null,
           priority: 1,
+          sourceFreshness: RuleSourceFreshness.illustrative,
           comparisonKey: comparison.reviewKey,
           comparisonField: comparison.field,
           leftDocument: comparison.leftDocument,
@@ -367,6 +452,12 @@ class CorrectionPlanner {
       effectiveDate: rule.effectiveDate,
       lastVerified: rule.lastVerified,
       priority: rule.priority,
+      sourceName: rule.sourceName,
+      ruleVersion: rule.ruleVersion,
+      sourceDisclaimer: rule.sourceDisclaimer,
+      sourceFreshness: rule.sourceFreshness,
+      sourceVerificationStatus:
+          rule.sourceVerificationStatus ?? rule.verificationStatus,
       comparisonField: comparisonDetails ? comparison.field : null,
       leftDocument: comparisonDetails ? comparison.leftDocument : null,
       rightDocument: comparisonDetails ? comparison.rightDocument : null,
@@ -397,13 +488,15 @@ class CorrectionPlanner {
         scheme.trim().isEmpty) {
       return const [];
     }
+    final canonicalStateId = LocationCatalog.canonicalStateId(stateId);
+    final exactCaseStateId = stateId.trim();
     final applicable = rules.where((rule) {
-      final ruleStateId = rule.jurisdiction == stateId
-          ? rule.jurisdiction
-          : LocationCatalog.stateIdForLegacyName(rule.jurisdiction);
-      return ruleStateId.isNotEmpty &&
-          ruleStateId == stateId &&
-          rule.scheme == scheme;
+      final ruleStateId = LocationCatalog.canonicalStateId(rule.jurisdiction);
+      final contextMatches = canonicalStateId.isNotEmpty
+          ? ruleStateId.isNotEmpty && ruleStateId == canonicalStateId
+          : rule.jurisdiction.trim().toUpperCase() ==
+                  exactCaseStateId.toUpperCase();
+      return contextMatches && rule.scheme.trim() == scheme.trim();
     });
     final applicableById = {for (final rule in applicable) rule.id: rule};
     final selectedIds = applicableById.keys.toSet();

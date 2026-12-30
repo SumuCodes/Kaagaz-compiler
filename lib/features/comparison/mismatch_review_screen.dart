@@ -286,13 +286,26 @@ class _MismatchReviewCardState extends State<_MismatchReviewCard> {
   );
 
   Widget _valueLine(BuildContext context, String document, String value) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(document, style: Theme.of(context).textTheme.labelMedium),
-          const SizedBox(height: 2),
-          Text(value, style: Theme.of(context).textTheme.bodyLarge),
-        ],
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppTheme.background,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppTheme.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(document, style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 3),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
       );
 }
 

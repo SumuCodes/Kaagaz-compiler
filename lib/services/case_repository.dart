@@ -3,8 +3,12 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/beneficiary_case.dart';
+import 'secure_payload_codec.dart';
 
 class CaseRepository {
+  CaseRepository({this._codec});
+
+  final SecurePayloadCodec? _codec;
   static const _casesKey = 'kaagaz_cases_v1';
   static const _languageKey = 'kaagaz_language_v1';
   static const _onboardingKey = 'kaagaz_onboarding_complete_v1';
@@ -14,7 +18,8 @@ class CaseRepository {
     final preferences = await SharedPreferences.getInstance();
     final raw = preferences.getString(_casesKey);
     if (raw == null) return [];
-    final decoded = jsonDecode(raw) as List<dynamic>;
+    final clear = _codec == null ? raw : await _codec.decrypt(raw);
+    final decoded = jsonDecode(clear) as List<dynamic>;
     return decoded
         .map(
           (item) =>
@@ -25,10 +30,9 @@ class CaseRepository {
 
   Future<bool> saveCases(List<BeneficiaryCase> cases) async {
     final preferences = await SharedPreferences.getInstance();
-    return preferences.setString(
-      _casesKey,
-      jsonEncode(cases.map((item) => item.toJson()).toList()),
-    );
+    final clear = jsonEncode(cases.map((item) => item.toJson()).toList());
+    final value = _codec == null ? clear : await _codec.encrypt(clear);
+    return preferences.setString(_casesKey, value);
   }
 
   Future<String> loadLanguage() async {

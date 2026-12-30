@@ -68,10 +68,14 @@ class MismatchDetector {
     return words.join(' ');
   }
 
-  List<FieldComparison> compareCase(BeneficiaryCase beneficiaryCase) {
+  List<FieldComparison> compareCase(
+    BeneficiaryCase beneficiaryCase, {
+    Set<DocumentType>? includedTypes,
+  }) {
     final records = beneficiaryCase.documents.values
         .where(
           (record) =>
+              (includedTypes == null || includedTypes.contains(record.type)) &&
               record.status == DocumentStatus.available &&
               (record.name.trim().isNotEmpty ||
                   record.fatherName.trim().isNotEmpty ||

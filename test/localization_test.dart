@@ -29,7 +29,7 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
     await tester.pump();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('दस्तावेज़ों की जानकारी में अंतर समझें'), findsOneWidget);
 
     await tester.scrollUntilVisible(
@@ -38,12 +38,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('आगे बढ़ें'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('आपकी जानकारी'), findsOneWidget);
     expect(find.text('सेटिंग्स'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpWidget(const KaagazApp());
     await pumpUntilIdle(tester);
     expect(find.text('आपकी जानकारी'), findsOneWidget);

@@ -32,7 +32,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Your overview'), findsOneWidget);
     expect(find.text('Ramesh Kumar'), findsWidgets);
