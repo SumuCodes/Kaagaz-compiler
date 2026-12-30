@@ -148,10 +148,7 @@ void main() {
           .documents[DocumentType.aadhaar]!
           .imagePath;
       expect(migratedPath, isNot(source.path));
-      expect(
-        await storage().readAttachmentBytes(migratedPath!),
-        [5, 6, 7],
-      );
+      expect(await storage().readAttachmentBytes(migratedPath!), [5, 6, 7]);
       expect(await source.exists(), isTrue);
       final reloaded = await repository.loadCases();
       expect(

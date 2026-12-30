@@ -91,8 +91,7 @@ class RuleCoverageService {
     final schemes = <String>{};
     for (final rule in acceptedRules) {
       schemes.add(rule.scheme);
-      final resolvedId =
-          LocationCatalog.canonicalStateId(rule.jurisdiction);
+      final resolvedId = LocationCatalog.canonicalStateId(rule.jurisdiction);
       if (LocationCatalog.isKnownStateId(resolvedId)) {
         rulesByState.putIfAbsent(resolvedId, () => []).add(rule);
       }
@@ -128,7 +127,8 @@ class RuleCoverageService {
       final matching = acceptedRules
           .where((rule) => rule.scheme == scheme)
           .toList(growable: false);
-      final fullyVerified = matching.isNotEmpty &&
+      final fullyVerified =
+          matching.isNotEmpty &&
           matching.every(
             (rule) =>
                 !rule.isIllustrative &&
@@ -259,8 +259,9 @@ class RuleCoverageService {
     for (final state in states) {
       for (final scheme in schemeItems) {
         final matchingRules = acceptedRules.where((rule) {
-          final ruleStateId =
-              LocationCatalog.canonicalStateId(rule.jurisdiction);
+          final ruleStateId = LocationCatalog.canonicalStateId(
+            rule.jurisdiction,
+          );
           return ruleStateId == state.key && rule.scheme == scheme.key;
         });
         final matching = matchingRules.toList();

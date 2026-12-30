@@ -37,28 +37,34 @@ void main() {
     expect(procedure.steps, hasLength(4));
   });
 
-  test('PM-Kisan guide uses verified portal handoff without claiming integration', () {
-    const engine = GovernmentProcedureEngine();
+  test(
+    'PM-Kisan guide uses verified portal handoff without claiming integration',
+    () {
+      const engine = GovernmentProcedureEngine();
 
-    final guide = engine.applicationGuideForScheme('PM-Kisan');
+      final guide = engine.applicationGuideForScheme('PM-Kisan');
 
-    expect(guide, isNotNull);
-    expect(guide!.sourceName, 'PM-Kisan');
-    expect(guide.link?.canOpen, isTrue);
-    expect(
-      guide.additionalLinks.single.type,
-      OfficialLinkType.statusTracking,
-    );
-    expect(guide.additionalLinks.single.canOpen, isTrue);
-    expect(guide.steps, isNotEmpty);
-    expect(
-      guide.description,
-      contains('does not decide eligibility, submit an application'),
-    );
-    final generalGuide = engine.applicationGuideForScheme('Unlisted scheme');
-    expect(generalGuide, isNotNull);
-    expect(generalGuide!.link, isNull);
-    expect(generalGuide.sourceVerification, ProcedureVerificationStatus.illustrative);
-    expect(generalGuide.steps, hasLength(4));
-  });
+      expect(guide, isNotNull);
+      expect(guide!.sourceName, 'PM-Kisan');
+      expect(guide.link?.canOpen, isTrue);
+      expect(
+        guide.additionalLinks.single.type,
+        OfficialLinkType.statusTracking,
+      );
+      expect(guide.additionalLinks.single.canOpen, isTrue);
+      expect(guide.steps, isNotEmpty);
+      expect(
+        guide.description,
+        contains('does not decide eligibility, submit an application'),
+      );
+      final generalGuide = engine.applicationGuideForScheme('Unlisted scheme');
+      expect(generalGuide, isNotNull);
+      expect(generalGuide!.link, isNull);
+      expect(
+        generalGuide.sourceVerification,
+        ProcedureVerificationStatus.illustrative,
+      );
+      expect(generalGuide.steps, hasLength(4));
+    },
+  );
 }

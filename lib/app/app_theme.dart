@@ -8,6 +8,8 @@ class AppTheme {
   static const muted = Color(0xFF627D98);
   static const border = Color(0xFFD7E1E8);
   static const subtle = Color(0xFFEAF4F2);
+  static const canvas = Color(0xFFF5F8FA);
+  static const tealTint = Color(0xFFDDF2EF);
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
@@ -22,7 +24,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: canvas,
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
         foregroundColor: navy,
@@ -41,8 +43,8 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: border),
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Color(0xFFE4EBEF)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -86,9 +88,11 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 72,
+        height: 76,
         backgroundColor: Colors.white,
-        indicatorColor: subtle,
+        indicatorColor: tealTint,
+        elevation: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
             color: states.contains(WidgetState.selected) ? navy : muted,
@@ -117,9 +121,10 @@ class AppTheme {
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           color: navy,
+          fontSize: 28,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.7,
-          height: 1.12,
+          height: 1.1,
         ),
         titleLarge: TextStyle(
           color: navy,

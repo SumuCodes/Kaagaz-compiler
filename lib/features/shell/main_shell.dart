@@ -7,6 +7,8 @@ import '../dashboard/dashboard_screen.dart';
 import '../settings/settings_screen.dart';
 import '../correction_planner/action_plan_screen.dart';
 import '../schemes/government_directory_screen.dart';
+import '../../models/government_scheme.dart';
+import '../cases/case_screens.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.controller});
@@ -37,18 +39,48 @@ class _MainShellState extends State<MainShell> {
     if (mounted) setState(() => _selectedIndex = 0);
   }
 
+  Future<void> _startNewCase() async {
+    final scheme = await Navigator.of(context).push<GovernmentScheme>(
+      MaterialPageRoute<GovernmentScheme>(
+        builder: (_) => GovernmentDirectoryScreen(
+          controller: widget.controller,
+          onOpenCases: () => Navigator.of(context).pop(),
+          onSelectScheme: (selected) => Navigator.of(context).pop(selected),
+        ),
+      ),
+    );
+    if (!mounted || scheme == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => CaseFormScreen(
+          controller: widget.controller,
+          initialScheme: scheme,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
       DashboardScreen(
         controller: widget.controller,
+        onNewCase: _startNewCase,
         onOpenCases: () => setState(() => _selectedIndex = 1),
         onOpenSchemes: () => setState(() => _selectedIndex = 2),
       ),
-      CasesScreen(controller: widget.controller),
+      CasesScreen(controller: widget.controller, onNewCase: _startNewCase),
       GovernmentDirectoryScreen(
         controller: widget.controller,
         onOpenCases: () => setState(() => _selectedIndex = 1),
+        onSelectScheme: (scheme) => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => CaseFormScreen(
+              controller: widget.controller,
+              initialScheme: scheme,
+            ),
+          ),
+        ),
       ),
       ActionPlanHomeScreen(controller: widget.controller),
       SettingsScreen(controller: widget.controller),

@@ -134,36 +134,29 @@ class CorrectionRouteRegistry {
       ProcedureStep(
         title: 'Confirm which record needs a change',
         titleHi: 'पुष्टि करें कि किस रिकॉर्ड में बदलाव चाहिए',
-        description:
-            'Compare the original records first. This app cannot determine which record is correct.',
-        descriptionHi:
-            'पहले मूल रिकॉर्ड की तुलना करें। यह ऐप तय नहीं करता कि कौन-सा रिकॉर्ड सही है।',
+        description: 'Compare the original records first. This app cannot determine which record is correct.',
+        descriptionHi: 'पहले मूल रिकॉर्ड की तुलना करें। यह ऐप तय नहीं करता कि कौन-सा रिकॉर्ड सही है।',
       ),
       ProcedureStep(
         title: 'Check the current online service',
         titleHi: 'मौजूदा ऑनलाइन सेवा जाँचें',
-        description:
-            'UIDAI lists online address and document update services. Online services require the mobile number registered with Aadhaar.',
-        descriptionHi:
-            'UIDAI ऑनलाइन पता और दस्तावेज़ अपडेट सेवाएँ सूचीबद्ध करता है। ऑनलाइन सेवा के लिए आधार से जुड़ा मोबाइल नंबर चाहिए।',
+        description: 'UIDAI lists online address and document update services. Online services require the mobile number registered with Aadhaar.',
+        descriptionHi: 'UIDAI ऑनलाइन पता और दस्तावेज़ अपडेट सेवाएँ सूचीबद्ध करता है। ऑनलाइन सेवा के लिए आधार से जुड़ा मोबाइल नंबर चाहिए।',
       ),
       ProcedureStep(
         title: 'Review proof requirements before uploading',
         titleHi: 'अपलोड से पहले प्रमाण की आवश्यकताएँ जाँचें',
-        description:
-            'Use a currently accepted proof of address. UIDAI says the proof should be in the Aadhaar holder’s name, match the entered address, and be a clear colour scan of the original.',
-        descriptionHi:
-            'वर्तमान में मान्य पता प्रमाण ही उपयोग करें। UIDAI के अनुसार प्रमाण आधार धारक के नाम पर हो, दर्ज पते से मेल खाए और मूल दस्तावेज़ का स्पष्ट रंगीन स्कैन हो।',
+        description: 'Use a currently accepted proof of address. UIDAI says the proof should be in the Aadhaar holder’s name, match the entered address, and be a clear colour scan of the original.',
+        descriptionHi: 'वर्तमान में मान्य पता प्रमाण ही उपयोग करें। UIDAI के अनुसार प्रमाण आधार धारक के नाम पर हो, दर्ज पते से मेल खाए और मूल दस्तावेज़ का स्पष्ट रंगीन स्कैन हो।',
       ),
       ProcedureStep(
         title: 'Submit on myAadhaar and keep the acknowledgement',
         titleHi: 'myAadhaar पर भेजें और पावती सुरक्षित रखें',
-        description:
-            'Continue only on the official portal. UIDAI says a submitted online address request receives an SRN and invoice for tracking. Do not enter that reference or identity secrets in Kaagaz.',
-        descriptionHi:
-            'केवल आधिकारिक पोर्टल पर आगे बढ़ें। UIDAI के अनुसार ऑनलाइन पता अनुरोध के बाद ट्रैकिंग के लिए SRN और इनवॉइस मिलता है। यह संदर्भ या पहचान संबंधी गोपनीय जानकारी Kaagaz में न भरें।',
+        description: 'Continue only on the official portal. UIDAI says a submitted online address request receives an SRN and invoice for tracking. Do not enter that reference or identity secrets in Kaagaz.',
+        descriptionHi: 'केवल आधिकारिक पोर्टल पर आगे बढ़ें। UIDAI के अनुसार ऑनलाइन पता अनुरोध के बाद ट्रैकिंग के लिए SRN और इनवॉइस मिलता है। यह संदर्भ या पहचान संबंधी गोपनीय जानकारी Kaagaz में न भरें।',
         expectedEvidence: 'SRN or invoice, kept by you outside Kaagaz',
-        expectedEvidenceHi: 'SRN या इनवॉइस — Kaagaz के बाहर अपने पास सुरक्षित रखें',
+        expectedEvidenceHi:
+            'SRN या इनवॉइस — Kaagaz के बाहर अपने पास सुरक्षित रखें',
       ),
     ],
   );
@@ -191,34 +184,26 @@ class CorrectionRouteRegistry {
       ProcedureStep(
         title: 'Confirm Aadhaar is the record to review',
         titleHi: 'पुष्टि करें कि आधार रिकॉर्ड की समीक्षा चाहिए',
-        description:
-            'A difference between records is not proof that Aadhaar is wrong. Decide which issuer should be contacted before requesting a change.',
-        descriptionHi:
-            'रिकॉर्डों में अंतर इस बात का प्रमाण नहीं कि आधार गलत है। बदलाव माँगने से पहले तय करें कि किस जारीकर्ता से संपर्क करना है।',
+        description: 'A difference between records is not proof that Aadhaar is wrong. Decide which issuer should be contacted before requesting a change.',
+        descriptionHi: 'रिकॉर्डों में अंतर इस बात का प्रमाण नहीं कि आधार गलत है। बदलाव माँगने से पहले तय करें कि किस जारीकर्ता से संपर्क करना है।',
       ),
       ProcedureStep(
         title: 'Find an enrolment centre using UIDAI’s linked locator',
         titleHi: 'UIDAI के लिंक किए केंद्र खोजक से केंद्र देखें',
-        description:
-            'UIDAI directs residents to its enrolment-centre locator for demographic updates that need a centre visit.',
-        descriptionHi:
-            'UIDAI उन जनसांख्यिकीय अपडेट के लिए नामांकन केंद्र खोजक बताता है जिनमें केंद्र जाना आवश्यक है।',
+        description: 'UIDAI directs residents to its enrolment-centre locator for demographic updates that need a centre visit.',
+        descriptionHi: 'UIDAI उन जनसांख्यिकीय अपडेट के लिए नामांकन केंद्र खोजक बताता है जिनमें केंद्र जाना आवश्यक है।',
       ),
       ProcedureStep(
         title: 'Check service details with the centre',
         titleHi: 'केंद्र से सेवा का विवरण जाँचें',
-        description:
-            'Before travelling, confirm the required proof, available service, appointment and any applicable fee through current UIDAI information or the centre.',
-        descriptionHi:
-            'जाने से पहले वर्तमान UIDAI जानकारी या केंद्र से आवश्यक प्रमाण, उपलब्ध सेवा, अपॉइंटमेंट और लागू शुल्क की पुष्टि करें।',
+        description: 'Before travelling, confirm the required proof, available service, appointment and any applicable fee through current UIDAI information or the centre.',
+        descriptionHi: 'जाने से पहले वर्तमान UIDAI जानकारी या केंद्र से आवश्यक प्रमाण, उपलब्ध सेवा, अपॉइंटमेंट और लागू शुल्क की पुष्टि करें।',
       ),
       ProcedureStep(
         title: 'Keep any acknowledgement and record your own follow-up',
         titleHi: 'पावती सुरक्षित रखें और अपनी अगली कार्रवाई दर्ज करें',
-        description:
-            'A visit does not guarantee approval. Return to Kaagaz and record only the outcome you personally received.',
-        descriptionHi:
-            'केंद्र जाने से मंज़ूरी की गारंटी नहीं मिलती। Kaagaz पर लौटकर केवल वही परिणाम दर्ज करें जो आपको स्वयं मिला।',
+        description: 'A visit does not guarantee approval. Return to Kaagaz and record only the outcome you personally received.',
+        descriptionHi: 'केंद्र जाने से मंज़ूरी की गारंटी नहीं मिलती। Kaagaz पर लौटकर केवल वही परिणाम दर्ज करें जो आपको स्वयं मिला।',
       ),
     ],
   );
@@ -247,35 +232,28 @@ class CorrectionRouteRegistry {
       ProcedureStep(
         title: 'Check the official portal for current case information',
         titleHi: 'मामले की मौजूदा जानकारी आधिकारिक पोर्टल पर जाँचें',
-        description:
-            'Use the PM-Kisan portal to review the current beneficiary/status information and the options available for your record.',
-        descriptionHi:
-            'PM-Kisan पोर्टल पर अपने रिकॉर्ड के लिए मौजूदा लाभार्थी/स्थिति जानकारी और उपलब्ध विकल्प देखें।',
+        description: 'Use the PM-Kisan portal to review the current beneficiary/status information and the options available for your record.',
+        descriptionHi: 'PM-Kisan पोर्टल पर अपने रिकॉर्ड के लिए मौजूदा लाभार्थी/स्थिति जानकारी और उपलब्ध विकल्प देखें।',
       ),
       ProcedureStep(
         title: 'Review current official instructions before applying',
         titleHi: 'आवेदन से पहले मौजूदा आधिकारिक निर्देश पढ़ें',
-        description:
-            'Do not assume that a document difference is the reason for a benefit issue. Confirm any applicable requirement with the scheme authority.',
-        descriptionHi:
-            'यह न मानें कि दस्तावेज़ों का अंतर लाभ संबंधी समस्या का कारण है। लागू आवश्यकता की योजना प्राधिकरण से पुष्टि करें।',
+        description: 'Do not assume that a document difference is the reason for a benefit issue. Confirm any applicable requirement with the scheme authority.',
+        descriptionHi: 'यह न मानें कि दस्तावेज़ों का अंतर लाभ संबंधी समस्या का कारण है। लागू आवश्यकता की योजना प्राधिकरण से पुष्टि करें।',
       ),
       ProcedureStep(
         title: 'For registered farmers, check eKYC status',
         titleHi: 'पंजीकृत किसानों के लिए eKYC स्थिति जाँचें',
-        description:
-            'The official portal currently states that eKYC is mandatory for registered farmers. Follow only the current instructions on the portal or an authorized channel.',
-        descriptionHi:
-            'आधिकारिक पोर्टल वर्तमान में पंजीकृत किसानों के लिए eKYC अनिवार्य बताता है। केवल पोर्टल या अधिकृत माध्यम के मौजूदा निर्देशों का पालन करें।',
+        description: 'The official portal currently states that eKYC is mandatory for registered farmers. Follow only the current instructions on the portal or an authorized channel.',
+        descriptionHi: 'आधिकारिक पोर्टल वर्तमान में पंजीकृत किसानों के लिए eKYC अनिवार्य बताता है। केवल पोर्टल या अधिकृत माध्यम के मौजूदा निर्देशों का पालन करें।',
       ),
       ProcedureStep(
         title: 'Keep any acknowledgement and record your own follow-up',
         titleHi: 'पावती सुरक्षित रखें और अपनी अगली कार्रवाई दर्ज करें',
-        description:
-            'If you submit a request, keep the acknowledgement outside Kaagaz. This app does not submit forms or retrieve application status.',
-        descriptionHi:
-            'यदि अनुरोध भेजें, तो पावती Kaagaz के बाहर सुरक्षित रखें। यह ऐप फ़ॉर्म जमा नहीं करता और आवेदन की स्थिति प्राप्त नहीं करता।',
-        expectedEvidence: 'Acknowledgement or reference, if the portal provides one',
+        description: 'If you submit a request, keep the acknowledgement outside Kaagaz. This app does not submit forms or retrieve application status.',
+        descriptionHi: 'यदि अनुरोध भेजें, तो पावती Kaagaz के बाहर सुरक्षित रखें। यह ऐप फ़ॉर्म जमा नहीं करता और आवेदन की स्थिति प्राप्त नहीं करता।',
+        expectedEvidence:
+            'Acknowledgement or reference, if the portal provides one',
         expectedEvidenceHi: 'यदि पोर्टल दे, तो पावती या संदर्भ संख्या',
       ),
     ],
@@ -305,18 +283,14 @@ class CorrectionRouteRegistry {
       ProcedureStep(
         title: 'Verify account details directly with the bank',
         titleHi: 'खाते का विवरण सीधे बैंक से जाँचें',
-        description:
-            'Use the bank’s own records and contact channels. Do not change bank information based only on a document comparison.',
-        descriptionHi:
-            'बैंक के अपने रिकॉर्ड और संपर्क माध्यम का उपयोग करें। केवल दस्तावेज़ तुलना के आधार पर बैंक जानकारी न बदलें।',
+        description: 'Use the bank’s own records and contact channels. Do not change bank information based only on a document comparison.',
+        descriptionHi: 'बैंक के अपने रिकॉर्ड और संपर्क माध्यम का उपयोग करें। केवल दस्तावेज़ तुलना के आधार पर बैंक जानकारी न बदलें।',
       ),
       ProcedureStep(
         title: 'Use PM-Kisan status only as a scheme-level reference',
         titleHi: 'PM-Kisan स्थिति को केवल योजना संदर्भ मानें',
-        description:
-            'The official status page may show scheme payment information; it does not correct a bank record or confirm bank seeding.',
-        descriptionHi:
-            'आधिकारिक स्थिति पृष्ठ योजना भुगतान की जानकारी दिखा सकता है; यह बैंक रिकॉर्ड में सुधार या बैंक सीडिंग की पुष्टि नहीं करता।',
+        description: 'The official status page may show scheme payment information; it does not correct a bank record or confirm bank seeding.',
+        descriptionHi: 'आधिकारिक स्थिति पृष्ठ योजना भुगतान की जानकारी दिखा सकता है; यह बैंक रिकॉर्ड में सुधार या बैंक सीडिंग की पुष्टि नहीं करता।',
       ),
     ],
   );
@@ -326,13 +300,19 @@ class CorrectionRouteRegistry {
     required Iterable<DocumentType> documents,
     String? stateId,
     String? scheme,
-  }) => allForComparison(
-    field: field,
-    documents: documents,
-    stateId: stateId,
-    scheme: scheme,
-  ).where((route) => const RouteFreshnessPolicy().evaluate(route) ==
-      RouteSourceFreshness.verified).toList(growable: false);
+  }) =>
+      allForComparison(
+            field: field,
+            documents: documents,
+            stateId: stateId,
+            scheme: scheme,
+          )
+          .where(
+            (route) =>
+                const RouteFreshnessPolicy().evaluate(route) ==
+                RouteSourceFreshness.verified,
+          )
+          .toList(growable: false);
 
   List<CorrectionRoute> allForComparison({
     required String field,
@@ -346,11 +326,7 @@ class CorrectionRouteRegistry {
           .where(
             (route) =>
                 (route.field == '*' || route.field == field) &&
-                _contextMatches(
-                  route,
-                  stateId: stateId,
-                  scheme: scheme,
-                ),
+                _contextMatches(route, stateId: stateId, scheme: scheme),
           )
           .toList(growable: false);
     }
@@ -366,7 +342,9 @@ class CorrectionRouteRegistry {
       routes.add(_pmKisan);
     }
     return routes
-        .where((route) => _contextMatches(route, stateId: stateId, scheme: scheme))
+        .where(
+          (route) => _contextMatches(route, stateId: stateId, scheme: scheme),
+        )
         .toList();
   }
 

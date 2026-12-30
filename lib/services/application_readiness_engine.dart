@@ -154,7 +154,8 @@ class ApplicationReadinessEngine {
               .where((r) => r.kind == SchemeRequirementKind.conditional)
               .toList(growable: false)
         : const <SchemeDocumentRequirement>[];
-    final conditionalApplicabilityPending = configured &&
+    final conditionalApplicabilityPending =
+        configured &&
         conditionalRequirements.any(
           (requirement) =>
               !item.conditionalApplicability.containsKey(requirement.id),
@@ -166,7 +167,8 @@ class ApplicationReadinessEngine {
     if (awaitingVerification.isNotEmpty) {
       reasons.add('correction_verification_pending');
     }
-    final state = unsupportedMandatoryRequirements > 0 ||
+    final state =
+        unsupportedMandatoryRequirements > 0 ||
             unresolved.isNotEmpty ||
             evidenceMismatchedDocuments.isNotEmpty ||
             wrongDocumentDocuments.isNotEmpty ||

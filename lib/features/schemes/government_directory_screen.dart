@@ -10,6 +10,7 @@ import '../../models/government_scheme.dart';
 import '../../services/government_directory_repository.dart';
 import '../../services/application_readiness_engine.dart';
 import '../../services/mismatch_detector.dart';
+import '../../services/document_checklist_service.dart';
 import '../../widgets/common.dart';
 
 class GovernmentDirectoryScreen extends StatefulWidget {
@@ -66,11 +67,19 @@ class _GovernmentDirectoryScreenState extends State<GovernmentDirectoryScreen> {
     bool requiresGreenReadiness = false,
   }) async {
     if (!_isOfficial(destination)) return;
-    if (requiresGreenReadiness && widget.caseId != null) {
+    if (requiresGreenReadiness && widget.caseId == null) {
+      _showMessage('chooseCaseBeforeApply');
+      return;
+    }
+    if (requiresGreenReadiness) {
       final item = widget.controller.caseById(widget.caseId!);
+      final checklist = const DocumentChecklistService().forCase(item);
       final readiness = const ApplicationReadinessEngine().assess(
         item,
-        const MismatchDetector().compareCase(item),
+        const MismatchDetector().compareCase(
+          item,
+          includedTypes: checklist.map((entry) => entry.type).toSet(),
+        ),
       );
       if (!readiness.canClaimApplicationReadiness) {
         _showMessage('portalRequiresGreenReadiness');
@@ -251,9 +260,9 @@ class _GovernmentDirectoryScreenState extends State<GovernmentDirectoryScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
-        PageTitle(
-          title: tr(context, 'schemeDirectory'),
-          subtitle: tr(context, 'schemeDirectorySubtitle'),
+        Text(
+          tr(context, 'schemeDirectorySubtitle'),
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 14),
         _applicationPreparationCard(),
@@ -303,6 +312,11 @@ class _GovernmentDirectoryScreenState extends State<GovernmentDirectoryScreen> {
         const SizedBox(height: 20),
         SectionTitle(tr(context, 'browseSchemes')),
         const SizedBox(height: 10),
+        Text(
+          '${schemes.length} ${tr(context, 'schemeProfilesAvailable')}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
         TextField(
           controller: _search,
           onChanged: (_) => setState(() {}),

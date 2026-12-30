@@ -41,12 +41,10 @@ class RejectionDiagnosisEngine {
       final status = switch (report.status) {
         RejectionReportStatus.confirmedByUser =>
           DiagnosisFindingStatus.confirmedProblem,
-        RejectionReportStatus.resolved =>
-          DiagnosisFindingStatus.resolved,
+        RejectionReportStatus.resolved => DiagnosisFindingStatus.resolved,
         RejectionReportStatus.awaitingExternalVerification =>
           DiagnosisFindingStatus.awaitingExternalVerification,
-        RejectionReportStatus.reported ||
-        RejectionReportStatus.investigating =>
+        RejectionReportStatus.reported || RejectionReportStatus.investigating =>
           DiagnosisFindingStatus.possibleProblem,
       };
       findings.add(
@@ -80,7 +78,9 @@ class RejectionDiagnosisEngine {
       );
     }
 
-    for (final comparison in comparisons.where((value) => value.needsAttention)) {
+    for (final comparison in comparisons.where(
+      (value) => value.needsAttention,
+    )) {
       final review = item.mismatchReviews[comparison.reviewKey];
       final status = switch (review?.decision) {
         MismatchDecision.needsVerification =>
@@ -93,8 +93,7 @@ class RejectionDiagnosisEngine {
         DiagnosisFinding(
           status: status,
           titleKey: switch (review?.decision) {
-            MismatchDecision.needsVerification =>
-              'findingAwaitingVerification',
+            MismatchDecision.needsVerification => 'findingAwaitingVerification',
             MismatchDecision.acceptVariation => 'findingReviewedVariation',
             MismatchDecision.dismiss => 'findingDismissedByUser',
             _ => 'findingPossible',

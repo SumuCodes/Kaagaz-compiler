@@ -14,47 +14,52 @@ void main() {
     expect(correction.previousVersion.type, DocumentType.bankPassbook);
   });
 
-  test('cases created before journey fields deserialize with an empty journey', () {
-    final oldCaseJson =
-        Map<String, dynamic>.from(
-          BeneficiaryCase(
-            id: 'legacy-case',
-            beneficiaryName: 'Synthetic Applicant',
-            district: 'Example District',
-            createdAt: DateTime(2026, 1, 1),
-          ).toJson(),
-        )..remove('journey');
+  test(
+    'cases created before journey fields deserialize with an empty journey',
+    () {
+      final oldCaseJson = Map<String, dynamic>.from(
+        BeneficiaryCase(
+          id: 'legacy-case',
+          beneficiaryName: 'Synthetic Applicant',
+          district: 'Example District',
+          createdAt: DateTime(2026, 1, 1),
+        ).toJson(),
+      )..remove('journey');
 
-    final restored = BeneficiaryCase.fromJson(oldCaseJson);
+      final restored = BeneficiaryCase.fromJson(oldCaseJson);
 
-    expect(restored.journey.rejectionReport, isNull);
-    expect(restored.journey.events, isEmpty);
-    expect(restored.journey.correctedDocuments, isEmpty);
-  });
+      expect(restored.journey.rejectionReport, isNull);
+      expect(restored.journey.events, isEmpty);
+      expect(restored.journey.correctedDocuments, isEmpty);
+    },
+  );
 
-  test('reported rejection remains a possible finding until user-confirmed', () {
-    final item = BeneficiaryCase(
-      id: 'case-1',
-      beneficiaryName: 'Synthetic Applicant',
-      district: 'Example District',
-      createdAt: DateTime(2026, 1, 1),
-      journey: CaseJourney(
-        rejectionReport: RejectionReport(
-          reason: 'Synthetic example reason',
-          message: 'Synthetic status text',
-          status: RejectionReportStatus.reported,
-          updatedAt: DateTime(2026, 1, 1),
+  test(
+    'reported rejection remains a possible finding until user-confirmed',
+    () {
+      final item = BeneficiaryCase(
+        id: 'case-1',
+        beneficiaryName: 'Synthetic Applicant',
+        district: 'Example District',
+        createdAt: DateTime(2026, 1, 1),
+        journey: CaseJourney(
+          rejectionReport: RejectionReport(
+            reason: 'Synthetic example reason',
+            message: 'Synthetic status text',
+            status: RejectionReportStatus.reported,
+            updatedAt: DateTime(2026, 1, 1),
+          ),
         ),
-      ),
-    );
+      );
 
-    final findings = const RejectionDiagnosisEngine().assess(item, const []);
+      final findings = const RejectionDiagnosisEngine().assess(item, const []);
 
-    final reportedFinding = findings.singleWhere(
-      (finding) => finding.status == DiagnosisFindingStatus.possibleProblem,
-    );
-    expect(reportedFinding.evidence, 'Synthetic example reason');
-  });
+      final reportedFinding = findings.singleWhere(
+        (finding) => finding.status == DiagnosisFindingStatus.possibleProblem,
+      );
+      expect(reportedFinding.evidence, 'Synthetic example reason');
+    },
+  );
 
   test('pending portal handoff survives case serialization', () {
     final handoff = ExternalPortalHandoff(

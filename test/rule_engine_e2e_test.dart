@@ -264,53 +264,55 @@ void main() {
     },
   );
 
-  test('representative synthetic rule validation and small plan performance', () {
-    final smallRules = [_rule('small_root'), _rule('small_dependent')];
-    final comparison = const MismatchDetector().compareValues(
-      field: 'name',
-      leftDocument: DocumentType.aadhaar,
-      rightDocument: DocumentType.bankPassbook,
-      leftValue: 'Ramesh Kumar',
-      rightValue: 'Ramesh K.',
-      stateId: 'UP',
-      scheme: 'PM-Kisan',
-    );
+  test(
+    'representative synthetic rule validation and small plan performance',
+    () {
+      final smallRules = [_rule('small_root'), _rule('small_dependent')];
+      final comparison = const MismatchDetector().compareValues(
+        field: 'name',
+        leftDocument: DocumentType.aadhaar,
+        rightDocument: DocumentType.bankPassbook,
+        leftValue: 'Ramesh Kumar',
+        rightValue: 'Ramesh K.',
+        stateId: 'UP',
+        scheme: 'PM-Kisan',
+      );
 
-    final smallStopwatch = Stopwatch()..start();
-    final smallPlan = CorrectionPlanner().forCase(
-      smallRules,
-      [comparison],
-      needsVerificationKeys: {comparison.reviewKey},
-    );
-    smallStopwatch.stop();
-    expect(smallPlan, hasLength(2));
-    final largeJson = jsonEncode([
-      for (var index = 0; index < 2; index++)
-        {
-          'id': 'json_$index',
-          'jurisdiction': 'UP',
-          'scheme': 'PM-Kisan',
-          'relevant_document': 'Synthetic',
-          'description': 'Synthetic',
-          'description_hi': 'सिंथेटिक',
-          'prerequisites': index == 0 ? <String>[] : <String>['json_0'],
-          'office': 'Synthetic',
-          'office_hi': 'सिंथेटिक',
-          'preparation': 'Synthetic',
-          'preparation_hi': 'सिंथेटिक',
-          'source_url': 'https://synthetic.invalid/json_$index',
-          'effective_date': null,
-          'last_verified': null,
-          'verification_status': 'synthetic_fixture',
-          'priority': index,
-        },
-    ]);
-    final validationStopwatch = Stopwatch()..start();
-    final loadResult = const RuleValidationService().validateEntries(
-      jsonDecode(largeJson) as List<dynamic>,
-    );
-    validationStopwatch.stop();
-    expect(loadResult.rules, hasLength(2));
-
-  });
+      final smallStopwatch = Stopwatch()..start();
+      final smallPlan = CorrectionPlanner().forCase(
+        smallRules,
+        [comparison],
+        needsVerificationKeys: {comparison.reviewKey},
+      );
+      smallStopwatch.stop();
+      expect(smallPlan, hasLength(2));
+      final largeJson = jsonEncode([
+        for (var index = 0; index < 2; index++)
+          {
+            'id': 'json_$index',
+            'jurisdiction': 'UP',
+            'scheme': 'PM-Kisan',
+            'relevant_document': 'Synthetic',
+            'description': 'Synthetic',
+            'description_hi': 'सिंथेटिक',
+            'prerequisites': index == 0 ? <String>[] : <String>['json_0'],
+            'office': 'Synthetic',
+            'office_hi': 'सिंथेटिक',
+            'preparation': 'Synthetic',
+            'preparation_hi': 'सिंथेटिक',
+            'source_url': 'https://synthetic.invalid/json_$index',
+            'effective_date': null,
+            'last_verified': null,
+            'verification_status': 'synthetic_fixture',
+            'priority': index,
+          },
+      ]);
+      final validationStopwatch = Stopwatch()..start();
+      final loadResult = const RuleValidationService().validateEntries(
+        jsonDecode(largeJson) as List<dynamic>,
+      );
+      validationStopwatch.stop();
+      expect(loadResult.rules, hasLength(2));
+    },
+  );
 }

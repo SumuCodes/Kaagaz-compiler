@@ -9,9 +9,14 @@ import '../../widgets/common.dart';
 import 'case_screens.dart';
 
 class CasesScreen extends StatelessWidget {
-  const CasesScreen({super.key, required this.controller});
+  const CasesScreen({
+    super.key,
+    required this.controller,
+    required this.onNewCase,
+  });
 
   final AppController controller;
+  final VoidCallback onNewCase;
 
   @override
   Widget build(BuildContext context) {
@@ -20,11 +25,7 @@ class CasesScreen extends StatelessWidget {
       floatingActionButton: controller.cases.isEmpty
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => CaseFormScreen(controller: controller),
-                ),
-              ),
+              onPressed: onNewCase,
               icon: const Icon(Icons.add),
               label: Text(tr(context, 'newCase')),
             ),
@@ -36,6 +37,14 @@ class CasesScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final item = controller.cases[index];
+                final checklist = const DocumentChecklistService().forCase(
+                  item,
+                );
+                final reviewedCount = checklist
+                    .where(
+                      (entry) => item.documents[entry.type]?.isReviewed == true,
+                    )
+                    .length;
                 return Card(
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
@@ -92,11 +101,19 @@ class CasesScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 14),
-                          LinearProgressIndicator(value: item.documentProgress),
+                          LinearProgressIndicator(
+                            value: checklist.isEmpty
+                                ? 0
+                                : reviewedCount / checklist.length,
+                          ),
                           const SizedBox(height: 8),
                           Text(
-                            '${const DocumentChecklistService().forCase(item).where((entry) => item.documents[entry.type]?.isReviewed == true).length}/${const DocumentChecklistService().forCase(item).length}  ${tr(context, 'documents')}',
+                            checklist.isEmpty
+                                ? tr(context, 'schemeRequirementsUnavailable')
+                                : '$reviewedCount/${checklist.length}  ${tr(context, 'documents')}',
                             style: Theme.of(context).textTheme.bodySmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -139,11 +156,7 @@ class CasesScreen extends StatelessWidget {
             child: PrimaryActionButton(
               label: tr(context, 'newCase'),
               icon: Icons.add,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => CaseFormScreen(controller: controller),
-                ),
-              ),
+              onPressed: onNewCase,
             ),
           ),
         ],

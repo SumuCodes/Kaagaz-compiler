@@ -45,34 +45,26 @@ class GovernmentProcedureEngine {
           ProcedureStep(
             title: 'Find the official scheme portal',
             titleHi: 'आधिकारिक योजना पोर्टल खोजें',
-            description:
-                'Use the Schemes directory and check that the portal belongs to the responsible government authority.',
-            descriptionHi:
-                'योजना निर्देशिका का उपयोग करें और पुष्टि करें कि पोर्टल संबंधित सरकारी प्राधिकरण का है।',
+            description: 'Use the Schemes directory and check that the portal belongs to the responsible government authority.',
+            descriptionHi: 'योजना निर्देशिका का उपयोग करें और पुष्टि करें कि पोर्टल संबंधित सरकारी प्राधिकरण का है।',
           ),
           ProcedureStep(
             title: 'Confirm current eligibility and documents',
             titleHi: 'मौजूदा पात्रता और दस्तावेज़ की पुष्टि करें',
-            description:
-                'Review the latest official scheme notice, application dates and document checklist. Kaagaz does not decide eligibility.',
-            descriptionHi:
-                'नवीनतम आधिकारिक योजना सूचना, आवेदन तिथियाँ और दस्तावेज़ सूची देखें। Kaagaz पात्रता तय नहीं करता।',
+            description: 'Review the latest official scheme notice, application dates and document checklist. Kaagaz does not decide eligibility.',
+            descriptionHi: 'नवीनतम आधिकारिक योजना सूचना, आवेदन तिथियाँ और दस्तावेज़ सूची देखें। Kaagaz पात्रता तय नहीं करता।',
           ),
           ProcedureStep(
             title: 'Apply on the official portal or service channel',
             titleHi: 'आधिकारिक पोर्टल या सेवा माध्यम से आवेदन करें',
-            description:
-                'Complete and submit the application yourself outside Kaagaz. Never share passwords, OTPs, PINs or authentication secrets here.',
-            descriptionHi:
-                'आवेदन Kaagaz के बाहर स्वयं पूरा कर जमा करें। पासवर्ड, OTP, PIN या प्रमाणीकरण गोपनीय जानकारी यहाँ साझा न करें।',
+            description: 'Complete and submit the application yourself outside Kaagaz. Never share passwords, OTPs, PINs or authentication secrets here.',
+            descriptionHi: 'आवेदन Kaagaz के बाहर स्वयं पूरा कर जमा करें। पासवर्ड, OTP, PIN या प्रमाणीकरण गोपनीय जानकारी यहाँ साझा न करें।',
           ),
           ProcedureStep(
             title: 'Keep the acknowledgement and record your next step',
             titleHi: 'पावती सुरक्षित रखें और अगला कदम दर्ज करें',
-            description:
-                'Save any acknowledgement privately, return to Kaagaz and record progress in the case. Live status is not retrieved.',
-            descriptionHi:
-                'पावती सुरक्षित रखें, Kaagaz पर लौटें और मामले में प्रगति दर्ज करें। लाइव स्थिति प्राप्त नहीं होती।',
+            description: 'Save any acknowledgement privately, return to Kaagaz and record progress in the case. Live status is not retrieved.',
+            descriptionHi: 'पावती सुरक्षित रखें, Kaagaz पर लौटें और मामले में प्रगति दर्ज करें। लाइव स्थिति प्राप्त नहीं होती।',
           ),
         ],
         warnings: const [
@@ -81,10 +73,8 @@ class GovernmentProcedureEngine {
         warningsHi: const [
           'मौजूदा आधिकारिक निर्देश देखें; यह सामान्य मार्गदर्शन योजना की आवश्यकताएँ तय नहीं करता।',
         ],
-        offlineAlternative:
-            'If no online application route is listed, ask the scheme authority or an authorized local service centre.',
-        offlineAlternativeHi:
-            'ऑनलाइन आवेदन माध्यम न हो, तो योजना प्राधिकरण या अधिकृत स्थानीय सेवा केंद्र से पूछें।',
+        offlineAlternative: 'If no online application route is listed, ask the scheme authority or an authorized local service centre.',
+        offlineAlternativeHi: 'ऑनलाइन आवेदन माध्यम न हो, तो योजना प्राधिकरण या अधिकृत स्थानीय सेवा केंद्र से पूछें।',
       );
     }
     final routes = routeRegistry.allForComparison(
@@ -92,7 +82,9 @@ class GovernmentProcedureEngine {
       documents: const [],
       scheme: scheme,
     );
-    final route = routes.where((value) => value.id == 'pm_kisan_portal_reference');
+    final route = routes.where(
+      (value) => value.id == 'pm_kisan_portal_reference',
+    );
     if (route.isEmpty) return null;
     final source = _fromRoute(route.first);
     final sourceLink = source.link;
@@ -122,10 +114,8 @@ class GovernmentProcedureEngine {
       id: 'pm-kisan-application-guide',
       title: 'PM-Kisan application preparation',
       titleHi: 'PM-Kisan आवेदन की तैयारी',
-      description:
-          'Use this guide to prepare questions and review official information. Kaagaz does not decide eligibility, submit an application, or retrieve live status.',
-      descriptionHi:
-          'इस मार्गदर्शन से प्रश्न तैयार करें और आधिकारिक जानकारी देखें। Kaagaz पात्रता तय नहीं करता, आवेदन जमा नहीं करता और लाइव स्थिति प्राप्त नहीं करता।',
+      description: 'Use this guide to prepare questions and review official information. Kaagaz does not decide eligibility, submit an application, or retrieve live status.',
+      descriptionHi: 'इस मार्गदर्शन से प्रश्न तैयार करें और आधिकारिक जानकारी देखें। Kaagaz पात्रता तय नहीं करता, आवेदन जमा नहीं करता और लाइव स्थिति प्राप्त नहीं करता।',
       problemCategory: 'application_preparation',
       documentTypes: const [],
       authority: 'Department of Agriculture and Farmers Welfare',
@@ -140,34 +130,26 @@ class GovernmentProcedureEngine {
         ProcedureStep(
           title: 'Review your current beneficiary/status information',
           titleHi: 'अपनी मौजूदा लाभार्थी/स्थिति जानकारी देखें',
-          description:
-              'Use the official portal and check the options currently available for your record. A portal result is not imported into this app.',
-          descriptionHi:
-              'आधिकारिक पोर्टल पर अपने रिकॉर्ड के लिए अभी उपलब्ध विकल्प देखें। पोर्टल का परिणाम इस ऐप में आयात नहीं होता।',
+          description: 'Use the official portal and check the options currently available for your record. A portal result is not imported into this app.',
+          descriptionHi: 'आधिकारिक पोर्टल पर अपने रिकॉर्ड के लिए अभी उपलब्ध विकल्प देखें। पोर्टल का परिणाम इस ऐप में आयात नहीं होता।',
         ),
         ProcedureStep(
           title: 'Check current scheme instructions before applying',
           titleHi: 'आवेदन से पहले योजना के मौजूदा निर्देश जाँचें',
-          description:
-              'Confirm current requirements, exclusions, and the correct route with the scheme authority. The documents saved in Kaagaz are not an official required-document list.',
-          descriptionHi:
-              'मौजूदा आवश्यकताओं, अपवर्जनों और सही प्रक्रिया की योजना प्राधिकरण से पुष्टि करें। Kaagaz में सहेजे दस्तावेज़ आधिकारिक आवश्यक दस्तावेज़ों की सूची नहीं हैं।',
+          description: 'Confirm current requirements, exclusions, and the correct route with the scheme authority. The documents saved in Kaagaz are not an official required-document list.',
+          descriptionHi: 'मौजूदा आवश्यकताओं, अपवर्जनों और सही प्रक्रिया की योजना प्राधिकरण से पुष्टि करें। Kaagaz में सहेजे दस्तावेज़ आधिकारिक आवश्यक दस्तावेज़ों की सूची नहीं हैं।',
         ),
         ProcedureStep(
           title: 'If registered, check eKYC status on an authorized channel',
           titleHi: 'पंजीकृत होने पर अधिकृत माध्यम से eKYC स्थिति जाँचें',
-          description:
-              'The official portal currently states that eKYC is mandatory for registered farmers. Follow only the latest instructions shown by PM-Kisan or an authorized channel.',
-          descriptionHi:
-              'आधिकारिक पोर्टल वर्तमान में पंजीकृत किसानों के लिए eKYC अनिवार्य बताता है। केवल PM-Kisan या अधिकृत माध्यम के नवीनतम निर्देशों का पालन करें।',
+          description: 'The official portal currently states that eKYC is mandatory for registered farmers. Follow only the latest instructions shown by PM-Kisan or an authorized channel.',
+          descriptionHi: 'आधिकारिक पोर्टल वर्तमान में पंजीकृत किसानों के लिए eKYC अनिवार्य बताता है। केवल PM-Kisan या अधिकृत माध्यम के नवीनतम निर्देशों का पालन करें।',
         ),
         ProcedureStep(
           title: 'Keep any acknowledgement and track progress yourself',
           titleHi: 'पावती सुरक्षित रखें और प्रगति स्वयं दर्ज करें',
-          description:
-              'Keep references outside Kaagaz. After returning from the portal, record only the action you personally completed; the app does not verify it with the government.',
-          descriptionHi:
-              'संदर्भ Kaagaz के बाहर सुरक्षित रखें। पोर्टल से लौटने पर केवल वही कार्रवाई दर्ज करें जो आपने स्वयं की; ऐप सरकार से इसकी पुष्टि नहीं करता।',
+          description: 'Keep references outside Kaagaz. After returning from the portal, record only the action you personally completed; the app does not verify it with the government.',
+          descriptionHi: 'संदर्भ Kaagaz के बाहर सुरक्षित रखें। पोर्टल से लौटने पर केवल वही कार्रवाई दर्ज करें जो आपने स्वयं की; ऐप सरकार से इसकी पुष्टि नहीं करता।',
           expectedEvidence: 'Portal acknowledgement, if one is provided',
           expectedEvidenceHi: 'यदि पोर्टल दे तो उसकी पावती',
         ),
@@ -178,10 +160,8 @@ class GovernmentProcedureEngine {
       warningsHi: const [
         'योजना के आवश्यक दस्तावेज़ों की सत्यापित सूची उपलब्ध नहीं है।',
       ],
-      offlineAlternative:
-          'Use contact information published on the official portal if online guidance is unclear.',
-      offlineAlternativeHi:
-          'ऑनलाइन जानकारी स्पष्ट न हो तो आधिकारिक पोर्टल पर प्रकाशित संपर्क जानकारी का उपयोग करें।',
+      offlineAlternative: 'Use contact information published on the official portal if online guidance is unclear.',
+      offlineAlternativeHi: 'ऑनलाइन जानकारी स्पष्ट न हो तो आधिकारिक पोर्टल पर प्रकाशित संपर्क जानकारी का उपयोग करें।',
       link: applicationLink,
       additionalLinks: [
         if (statusLink != null)
@@ -276,14 +256,11 @@ class GovernmentProcedureEngine {
               ),
             ]
           : route.steps,
-      expectedAcknowledgement:
-          'If the authority accepts a request, ask whether an acknowledgement is available.',
+      expectedAcknowledgement: 'If the authority accepts a request, ask whether an acknowledgement is available.',
       expectedAcknowledgementHi:
           'अनुरोध स्वीकार होने पर कार्यालय से पावती उपलब्ध है या नहीं पूछें।',
-      verificationInstructions:
-          'Confirm any outcome directly with the authority or the official service.',
-      verificationInstructionsHi:
-          'किसी भी परिणाम की पुष्टि सीधे संबंधित कार्यालय या आधिकारिक सेवा से करें।',
+      verificationInstructions: 'Confirm any outcome directly with the authority or the official service.',
+      verificationInstructionsHi: 'किसी भी परिणाम की पुष्टि सीधे संबंधित कार्यालय या आधिकारिक सेवा से करें।',
       offlineAlternative: route.offlineFallback,
       offlineAlternativeHi: route.offlineFallbackHi,
       warnings: [route.disclaimer],

@@ -495,7 +495,7 @@ class CorrectionPlanner {
       final contextMatches = canonicalStateId.isNotEmpty
           ? ruleStateId.isNotEmpty && ruleStateId == canonicalStateId
           : rule.jurisdiction.trim().toUpperCase() ==
-                  exactCaseStateId.toUpperCase();
+                exactCaseStateId.toUpperCase();
       return contextMatches && rule.scheme.trim() == scheme.trim();
     });
     final applicableById = {for (final rule in applicable) rule.id: rule};

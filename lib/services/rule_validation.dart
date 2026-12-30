@@ -394,7 +394,9 @@ class RuleValidationService {
       }
 
       if (json['effective_date'] is String) {
-        final effectiveDate = DateTime.tryParse(json['effective_date'] as String);
+        final effectiveDate = DateTime.tryParse(
+          json['effective_date'] as String,
+        );
         final referenceTime = freshnessPolicy.referenceTime ?? DateTime.now();
         if (effectiveDate != null && effectiveDate.isAfter(referenceTime)) {
           valid = false;

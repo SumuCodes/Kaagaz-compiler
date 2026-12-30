@@ -23,10 +23,16 @@ import 'location_fields.dart';
 import 'pdf_attachment_viewer.dart';
 
 class CaseFormScreen extends StatefulWidget {
-  const CaseFormScreen({super.key, required this.controller, this.caseId});
+  const CaseFormScreen({
+    super.key,
+    required this.controller,
+    this.caseId,
+    this.initialScheme,
+  });
 
   final AppController controller;
   final String? caseId;
+  final GovernmentScheme? initialScheme;
 
   @override
   State<CaseFormScreen> createState() => _CaseFormScreenState();
@@ -71,14 +77,20 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
     _districtId =
         selectedState?.districtById(existing?.districtId)?.id ??
         selectedState?.districtByName(existing?.district ?? '')?.id;
-    _scheme = TextEditingController(text: existing?.scheme ?? 'PM-Kisan');
+    final initialSchemeName = widget.initialScheme?.name(
+      widget.controller.language,
+    );
+    _scheme = TextEditingController(
+      text: existing?.scheme ?? initialSchemeName ?? '',
+    );
     _selectedSchemeId =
         existing?.schemeId ??
+        widget.initialScheme?.id ??
         (existing?.scheme.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-'));
-    _selectedSchemeName = existing?.scheme;
+    _selectedSchemeName = existing?.scheme ?? initialSchemeName;
     _preferredLanguage =
         existing?.preferredLanguage ?? widget.controller.language;
-    _initialScheme = existing?.scheme ?? 'PM-Kisan';
+    _initialScheme = existing?.scheme ?? initialSchemeName ?? '';
     _initialStateId = _stateId;
     _initialDistrictId = _districtId;
     _initialLanguage = _preferredLanguage;
@@ -132,7 +144,18 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
       await widget.controller.saveCase(item);
       if (mounted) {
         setState(() => _allowPop = true);
-        Navigator.of(context).pop();
+        if (existing == null) {
+          Navigator.of(context).pushReplacement<void, void>(
+            MaterialPageRoute<void>(
+              builder: (_) => CaseDetailScreen(
+                controller: widget.controller,
+                caseId: item.id,
+              ),
+            ),
+          );
+        } else {
+          Navigator.of(context).pop();
+        }
       }
     } on Object {
       if (mounted) {
@@ -297,10 +320,11 @@ class _CaseFormScreenState extends State<CaseFormScreen> {
                             : null,
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        tr(context, 'schemeCatalogNotAvailable'),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                      if (_scheme.text.isEmpty)
+                        Text(
+                          tr(context, 'selectSchemeFirst'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: _chooseScheme,
@@ -390,6 +414,9 @@ class CaseDetailScreen extends StatelessWidget {
     final hasIncompleteDocuments = checklist.any(
       (entry) => item.documents[entry.type]?.isReviewed != true,
     );
+    final reviewedDocumentCount = checklist
+        .where((entry) => item.documents[entry.type]?.isReviewed == true)
+        .length;
     final hasMismatches = comparisons.any(
       (comparison) => comparison.needsAttention,
     );
@@ -506,10 +533,16 @@ class CaseDetailScreen extends StatelessWidget {
                 children: [
                   SectionTitle(tr(context, 'progress')),
                   const SizedBox(height: 12),
-                  LinearProgressIndicator(value: item.documentProgress),
+                  LinearProgressIndicator(
+                    value: checklist.isEmpty
+                        ? 0
+                        : reviewedDocumentCount / checklist.length,
+                  ),
                   const SizedBox(height: 8),
                   Text(
-                    '${checklist.where((entry) => item.documents[entry.type]?.isReviewed == true).length} / ${checklist.length} ${tr(context, 'documents')}',
+                    checklist.isEmpty
+                        ? tr(context, 'schemeRequirementsUnavailable')
+                        : '$reviewedDocumentCount / ${checklist.length} ${tr(context, 'documents')}',
                   ),
                 ],
               ),
@@ -564,6 +597,13 @@ class CaseDetailScreen extends StatelessWidget {
           const SizedBox(height: 18),
           SectionTitle(tr(context, 'documents')),
           const SizedBox(height: 8),
+          if (checklist.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(tr(context, 'noMappedChecklist')),
+              ),
+            ),
           ...checklist.map((entry) {
             final type = entry.type;
             final doc = item.documents[type];
@@ -723,6 +763,15 @@ class DocumentManagementScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 18),
+          if (checklist.isEmpty) ...[
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(tr(context, 'noMappedChecklist')),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
           ...checklist.map((entry) {
             final type = entry.type;
             final record = item.documents[type];

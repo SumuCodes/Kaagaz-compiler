@@ -13,10 +13,10 @@ class GovernmentDirectoryRepository {
     );
     final decoded = jsonDecode(source);
     if (decoded is! Map) {
-      throw const FormatException('Government directory must be a JSON object.');
+      throw const FormatException(
+        'Government directory must be a JSON object.',
+      );
     }
-    return GovernmentDirectory.fromJson(
-      Map<String, dynamic>.from(decoded),
-    );
+    return GovernmentDirectory.fromJson(Map<String, dynamic>.from(decoded));
   }
 }

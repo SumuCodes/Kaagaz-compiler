@@ -14,14 +14,15 @@ class DocumentChecklistItem {
   final bool required;
 }
 
-/// Keeps the preparation checklist scheme-driven. The catalog can be replaced
-/// by verified directory data without changing the screens.
+/// Returns only checklists whose requirements are mapped to app document types.
+/// Unknown schemes deliberately have no checklist; their documents must not be
+/// guessed from the scheme name.
 class DocumentChecklistService {
   const DocumentChecklistService();
 
   List<DocumentChecklistItem> forCase(BeneficiaryCase item) {
     final scheme = (item.schemeId ?? item.scheme).toLowerCase();
-    if (scheme.contains('pm-kisan') || scheme.contains('pmkisan')) {
+    if (scheme == 'pm-kisan' || scheme == 'pmkisan') {
       return const [
         DocumentChecklistItem(
           id: 'aadhaar',
@@ -43,31 +44,6 @@ class DocumentChecklistService {
         ),
       ];
     }
-    if (scheme.contains('mudra') ||
-        scheme.contains('loan') ||
-        scheme.contains('education')) {
-      return const [
-        DocumentChecklistItem(
-          id: 'aadhaar',
-          type: DocumentType.aadhaar,
-          labelEn: 'Aadhaar or identity proof',
-          required: true,
-        ),
-        DocumentChecklistItem(
-          id: 'bank-passbook',
-          type: DocumentType.bankPassbook,
-          labelEn: 'Bank account proof',
-          required: true,
-        ),
-      ];
-    }
-    return const [
-      DocumentChecklistItem(
-        id: 'aadhaar',
-        type: DocumentType.aadhaar,
-        labelEn: 'Aadhaar or identity proof',
-        required: true,
-      ),
-    ];
+    return const [];
   }
 }
