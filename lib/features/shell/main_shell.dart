@@ -22,6 +22,14 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
 
+  Widget _navigationIcon(IconData icon, {required bool selected}) =>
+      AnimatedScale(
+        scale: selected ? 1.12 : 1,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutBack,
+        child: Icon(icon),
+      );
+
   @override
   void initState() {
     super.initState();
@@ -95,28 +103,34 @@ class _MainShellState extends State<MainShell> {
             setState(() => _selectedIndex = index),
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.space_dashboard_outlined),
-            selectedIcon: const Icon(Icons.space_dashboard),
+            icon: _navigationIcon(
+              Icons.space_dashboard_outlined,
+              selected: false,
+            ),
+            selectedIcon: _navigationIcon(
+              Icons.space_dashboard,
+              selected: true,
+            ),
             label: tr(context, 'dashboard'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.folder_outlined),
-            selectedIcon: const Icon(Icons.folder),
+            icon: _navigationIcon(Icons.folder_outlined, selected: false),
+            selectedIcon: _navigationIcon(Icons.folder, selected: true),
             label: tr(context, 'cases'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.explore_outlined),
-            selectedIcon: const Icon(Icons.explore),
+            icon: _navigationIcon(Icons.explore_outlined, selected: false),
+            selectedIcon: _navigationIcon(Icons.explore, selected: true),
             label: tr(context, 'schemeDirectoryShort'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.route_outlined),
-            selectedIcon: const Icon(Icons.route),
+            icon: _navigationIcon(Icons.route_outlined, selected: false),
+            selectedIcon: _navigationIcon(Icons.route, selected: true),
             label: tr(context, 'plans'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.tune_outlined),
-            selectedIcon: const Icon(Icons.tune),
+            icon: _navigationIcon(Icons.tune_outlined, selected: false),
+            selectedIcon: _navigationIcon(Icons.tune, selected: true),
             label: tr(context, 'settings'),
           ),
         ],

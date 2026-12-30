@@ -39,6 +39,7 @@ class _GovernmentDirectoryScreenState extends State<GovernmentDirectoryScreen> {
   final _search = TextEditingController();
   SchemeCategory? _category;
   String? _stateId;
+  String? _selectingSchemeId;
   ExternalPortalHandoff? _pendingPortalReturn;
   bool _handoffBusy = false;
 
@@ -192,6 +193,14 @@ class _GovernmentDirectoryScreenState extends State<GovernmentDirectoryScreen> {
   void _showMessage(String key) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(tr(context, key))));
+  }
+
+  Future<void> _selectScheme(GovernmentScheme scheme) async {
+    if (_selectingSchemeId != null) return;
+    setState(() => _selectingSchemeId = scheme.id);
+    await Future<void>.delayed(const Duration(milliseconds: 220));
+    if (!mounted) return;
+    widget.onSelectScheme?.call(scheme);
   }
 
   bool _isOfficial(Uri uri) =>
@@ -567,10 +576,30 @@ class _GovernmentDirectoryScreenState extends State<GovernmentDirectoryScreen> {
           ),
           const SizedBox(height: 10),
           if (widget.onSelectScheme != null) ...[
-            FilledButton.icon(
-              onPressed: () => widget.onSelectScheme!(scheme),
-              icon: const Icon(Icons.check_circle_outline),
-              label: Text(tr(context, 'useSchemeForCase')),
+            AnimatedScale(
+              scale: _selectingSchemeId == scheme.id ? 1.025 : 1,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutBack,
+              child: FilledButton.icon(
+                onPressed: _selectingSchemeId == scheme.id
+                    ? null
+                    : () => _selectScheme(scheme),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _selectingSchemeId == scheme.id
+                      ? AppTheme.teal
+                      : null,
+                ),
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(
+                    _selectingSchemeId == scheme.id
+                        ? Icons.check_circle
+                        : Icons.check_circle_outline,
+                    key: ValueKey(_selectingSchemeId == scheme.id),
+                  ),
+                ),
+                label: Text(tr(context, 'useSchemeForCase')),
+              ),
             ),
             const SizedBox(height: 8),
           ],
